@@ -27,6 +27,7 @@ import MedicalPage from './pages/MedicalPage'
 import PlaybackStatusPage from './pages/PlaybackStatusPage'
 import SleepEndPage from './pages/SleepEndPage'
 import MyInfoPage from './pages/MyInfoPage'
+import AudioAnalyzePage from './pages/dev/AudioAnalyzePage'
 
 import './styles/module1.css'
 import './styles/module2.css'
@@ -130,6 +131,7 @@ export default function App() {
           <Route path="/sleep/sound" element={<SleepSoundPage />} />
           <Route path="/sleep/playback" element={<PlaybackStatusPage />} />
           <Route path="/sleep/end" element={<SleepEndPage />} />
+          <Route path="/dev/audio-analyze" element={<AudioAnalyzePage />} />
           <Route path="/health" element={<HealthHomePage />} />
           <Route path="/settings/voice" element={<VoiceSettingsPage />} />
           <Route path="/prefs/life" element={<LifeInterestsPage />} />

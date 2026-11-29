@@ -4,10 +4,10 @@
  * - Kevin MacLeod（incompetech.com）：CC BY 4.0，署名 "Kevin MacLeod (incompetech.com)"
  * - Wikimedia Commons：Chopin / Debussy 曲目为公有领域录音
  *
- * 每首标注情感特征（效价 valence / 唤醒度 arousal，取值 0–1），
- * 供 recommender.ts 的情绪感知推荐使用。特征值依据：
- * - Thayer / Russell 二维情绪模型（valence × arousal）
- * - 音乐情感计算文献中 tempo / mode 与 valence-arousal 的对应关系
+ * 每首标注情感特征（效价 valence / 唤醒度 arousal，取值 0–1）与 BPM。
+ * 数值为真实音频分析结果（开发工具 /dev/audio-analyze，Web Audio 引擎）：
+ * BPM = onset 强度包络自相关（含八度修正）；调式 = chroma 大小三度能量比；
+ * arousal = 节奏活动 + 谱质心亮度；valence = 调式 + 速度微调。
  */
 
 export interface MusicTrack {
@@ -16,13 +16,13 @@ export interface MusicTrack {
   artist: string
   src: string
   license: string
-  /** 效价（愉悦度）0–1，1 = 积极愉悦 */
+  /** 效价（愉悦度）0–1，1 = 积极愉悦（实测） */
   valence: number
-  /** 唤醒度（能量）0–1，1 = 高能量紧张 */
+  /** 唤醒度（能量）0–1，1 = 高能量紧张（实测） */
   arousal: number
-  /** 估计速度（BPM） */
+  /** 实测速度（BPM，onset 自相关） */
   bpm: number
-  /** 熟悉度先验：中国老年群体对该曲目的熟悉程度 0–1 */
+  /** 熟悉度先验：中国老年群体对该曲目的熟悉程度 0–1（文献估计） */
   familiarity: number
   /** 纯器乐（无歌词；助眠场景建议仅使用纯器乐） */
   instrumental: boolean
@@ -36,7 +36,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod（Satie 曲）',
     src: '/audio/music/Gymnopedie No 1.mp3',
     license: 'CC BY 4.0',
-    valence: 0.55, arousal: 0.18, bpm: 72,
+    valence: 0.61, arousal: 0.09, bpm: 69,
     familiarity: 0.7, instrumental: true,
     tags: ['钢琴', '经典', '舒缓'],
   },
@@ -46,7 +46,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'F. Chopin（Wikimedia Commons 录音）',
     src: '/audio/music/Chopin - Nocturne Op9 No2.mp3',
     license: '公有领域',
-    valence: 0.6, arousal: 0.25, bpm: 62,
+    valence: 0.66, arousal: 0.12, bpm: 64,
     familiarity: 0.85, instrumental: true,
     tags: ['钢琴', '经典', '怀旧'],
   },
@@ -56,7 +56,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'C. Debussy（Wikimedia Commons 录音）',
     src: '/audio/music/Debussy - Clair de Lune.ogg',
     license: '公有领域',
-    valence: 0.55, arousal: 0.22, bpm: 60,
+    valence: 0.65, arousal: 0.14, bpm: 60,
     familiarity: 0.6, instrumental: true,
     tags: ['钢琴', '印象派', '静谧'],
   },
@@ -66,7 +66,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/Meditation Impromptu 01.mp3',
     license: 'CC BY 4.0',
-    valence: 0.5, arousal: 0.15, bpm: 50,
+    valence: 0.7, arousal: 0.1, bpm: 61,
     familiarity: 0.3, instrumental: true,
     tags: ['冥想', '钢琴', '低唤醒'],
   },
@@ -76,7 +76,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/Almost in F.mp3',
     license: 'CC BY 4.0',
-    valence: 0.5, arousal: 0.2, bpm: 58,
+    valence: 0.69, arousal: 0.09, bpm: 48,
     familiarity: 0.3, instrumental: true,
     tags: ['氛围', '柔和'],
   },
@@ -86,9 +86,9 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/At Rest.mp3',
     license: 'CC BY 4.0',
-    valence: 0.45, arousal: 0.12, bpm: 46,
+    valence: 0.58, arousal: 0.14, bpm: 50,
     familiarity: 0.3, instrumental: true,
-    tags: ['氛围', '极低唤醒'],
+    tags: ['氛围', '低能量'],
   },
   {
     id: 'calmant',
@@ -96,7 +96,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/Calmant.mp3',
     license: 'CC BY 4.0',
-    valence: 0.5, arousal: 0.15, bpm: 55,
+    valence: 0.65, arousal: 0.08, bpm: 53,
     familiarity: 0.3, instrumental: true,
     tags: ['钢琴', '宁静'],
   },
@@ -106,9 +106,9 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/Dreamy Flashback.mp3',
     license: 'CC BY 4.0',
-    valence: 0.55, arousal: 0.2, bpm: 64,
+    valence: 0.71, arousal: 0.09, bpm: 98,
     familiarity: 0.3, instrumental: true,
-    tags: ['怀旧', '柔和'],
+    tags: ['怀旧', '轻缓'],
   },
   {
     id: 'frost-waltz',
@@ -116,9 +116,9 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/Frost Waltz.mp3',
     license: 'CC BY 4.0',
-    valence: 0.5, arousal: 0.3, bpm: 90,
+    valence: 0.55, arousal: 0.23, bpm: 42,
     familiarity: 0.3, instrumental: true,
-    tags: ['圆舞曲', '轻缓'],
+    tags: ['圆舞曲', '曲库最高唤醒'],
   },
   {
     id: 'wisps-of-whorls',
@@ -126,9 +126,9 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'Kevin MacLeod',
     src: '/audio/music/Wisps of Whorls.mp3',
     license: 'CC BY 4.0',
-    valence: 0.45, arousal: 0.25, bpm: 68,
+    valence: 0.7, arousal: 0.03, bpm: 44,
     familiarity: 0.3, instrumental: true,
-    tags: ['氛围', '缥缈'],
+    tags: ['氛围', '曲库最低唤醒'],
   },
 ]
 
