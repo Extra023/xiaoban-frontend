@@ -165,7 +165,7 @@ export default function SleepPlayingPage() {
             tone="purple"
             onClick={toggleSound}
           />
-          <Row title="自己搭配" sub="调整引导、故事与背景的顺序" action="调整" tone="purple" />
+          <Row title="自己搭配" sub="调整音乐与背景声的顺序" action="调整" tone="purple" />
         </Block>
         <Head>本次内容合适吗？</Head>
         <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>

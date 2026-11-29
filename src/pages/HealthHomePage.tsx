@@ -33,7 +33,7 @@ export default function HealthHomePage() {
         <Head>更多</Head>
         <Block>
           <Row title="睡前放松" sub="首页也可直达 · 无设备也能听" action="去听" tone="teal" onClick={() => navigate('/sleep/pick')} />
-          <Row title="助眠内容与场景" sub="故事、雨声、放松引导与自主搭配" action="选择" tone="teal" onClick={() => navigate('/sleep/pick')} />
+          <Row title="助眠内容与场景" sub="音乐、雨声、放松引导与自主搭配" action="选择" tone="teal" onClick={() => navigate('/sleep/pick')} />
           <Row title="数据管理" sub="自填记录、设备估算与授权管理" action="查看" tone="teal" onClick={() => navigate('/health/me')} />
           <Row title="私密医疗记录" sub="未授权 · 按特定目的单独授权" action="管理" tone="teal" onClick={() => navigate('/health/medical')} />
         </Block>

@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         </Block>
         <Head>工具权限 · 全部关闭</Head>
         <Block>
-          <div className="blk-note">音频播放：未开启。按需播放故事或自然声音。</div>
+          <div className="blk-note">音频播放：未开启。按需播放音乐或自然声音。</div>
           <BlockBtn label="查看音频播放授权" />
           <div className="blk-note" style={{ marginTop: 8 }}>提醒：未开启。只显示您选择并同意的提醒。</div>
           <BlockBtn label="查看提醒授权" />

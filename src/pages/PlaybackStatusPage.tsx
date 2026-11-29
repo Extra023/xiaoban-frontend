@@ -21,7 +21,7 @@ export default function PlaybackStatusPage() {
           <BlockBtn label="查看操作回执" tone="purple" />
         </Block>
         <Block title="只有您主动选择才收藏">
-          <div className="blk-note">灯笼花园 · 故事</div>
+          <div className="blk-note">霜之圆舞 · 音乐</div>
           <BlockBtn label="取消收藏（示例）" tone="purple" />
           <div className="blk-note" style={{ marginTop: 10 }}>轻柔雨声 · 自然音</div>
           <BlockBtn label="取消收藏（示例）" tone="purple" />

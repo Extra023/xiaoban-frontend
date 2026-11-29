@@ -1,8 +1,8 @@
 import type {
   ChatMessage, CompanionProfile, DataOverview, DeviceConnection, Grant, LifeInterests,
   MedicalRecordState, Memory, MemoryCategory, MorningFeedback, PersonalityPreference,
-  PlaybackState, SleepHealthData, SleepPreference, TonightNeed, WhiteNoiseSetting,
-  StoryInfo, SettingsOverview, InteractionPreference, HomeState, SleepEntry,
+  PlaybackState, SleepHealthData, WhiteNoiseSetting,
+  SettingsOverview, InteractionPreference, HomeState,
 } from './types'
 
 /* ------------------------------------------------------------
@@ -54,33 +54,7 @@ export const db = {
   } as Omit<SettingsOverview, 'memoryCount'>,
 
   sleep: {
-    entry: { monitoringEnabled: false } as SleepEntry,
-    stories: [
-      { id: 's1', title: '灯笼花园', durationMin: 8, source: 'ai' },
-      { id: 's2', title: '月光下的小镇', durationMin: 12, source: 'ai' },
-      { id: 's3', title: '海边的灯塔', durationMin: 10, source: 'ai' },
-      { id: 's4', title: '森林里的熊先生', durationMin: 9, source: 'ai' },
-    ] as StoryInfo[],
-    storyIndex: 0,
-    storyPlaying: false,
     noise: { playing: false, autoCloseMinutes: 30 } as WhiteNoiseSetting,
-    tonight: { options: ['故事', '聊天', '自然音'], selected: ['故事'], status: 'idle' } as TonightNeed,
-    prefs: { relaxWays: ['故事', '自然声音', '无音频'], relaxWay: '故事', voiceStyle: '温柔' } as SleepPreference,
-    /* 助眠场景（v0.2 更新：第二步确认场景 / 第三步场景播放 共用） */
-    scene: {
-      name: '雨夜慢读', aiSuggested: true, confirmed: false,
-      tags: ['放松引导', '音乐/自然声', '睡前故事'], tag: '放松引导',
-      warm: '温和放松 2 分钟', story: '灯笼花园 8 分钟',
-      background: '轻柔雨声', volume: 30, autoCloseMinutes: 30,
-      main: '灯笼花园 · AI 故事', backgroundState: '轻柔雨声 / 白噪音',
-    },
-    /* 助眠内容与场景（v0.2 更新：原「当晚需求」页） */
-    content: {
-      kinds: ['放松引导', '音乐/自然声', '睡前故事', '聊天'], kind: '睡前故事',
-      sources: ['固定内容', 'AI 生成', '由您选择'], source: 'AI 生成',
-      storyTitle: '灯笼花园', storyMeta: 'AI 生成 · 8 分钟 · 温柔讲述',
-      scenePending: true,
-    },
   },
 
   preference: {
@@ -131,7 +105,7 @@ export const db = {
     volume: 30, volumeSent: false, timerSet: false,
     result: '尚无回执', receipt: '',
     favorites: [
-      { name: '灯笼花园 · 故事', favorited: true },
+      { name: '霜之圆舞 · 音乐', favorited: true },
       { name: '轻柔雨声 · 自然音', favorited: true },
     ],
   } as PlaybackState,

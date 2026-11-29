@@ -29,14 +29,7 @@
  *   GET    /api/settings/overview
  *   GET    /api/sleep/entry
  *   POST   /api/sleep/monitoring           { enabled }
- *   GET    /api/sleep/story
- *   POST   /api/sleep/story/next
- *   POST   /api/sleep/story/playback       { playing }
  *   PUT    /api/sleep/noise                { autoCloseMinutes, playing? }
- *   GET    /api/sleep/tonight
- *   PUT    /api/sleep/tonight              { selected }
- *   GET    /api/sleep/prefs
- *   PUT    /api/sleep/prefs                { relaxWay, voiceStyle }
  *   GET    /api/preference/interaction
  *   PUT    /api/preference/nickname        { nickname }
  *   GET    /api/preference/life

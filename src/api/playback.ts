@@ -9,9 +9,7 @@ registerMock('POST', '/playback/stop-all', () => {
     volume: 30, volumeSent: false, timerSet: false, result: '尚无回执', receipt: '',
     favorites: db.playback.favorites,
   }
-  db.sleep.storyPlaying = false
   db.sleep.noise.playing = false
-  db.sleep.tonight.status = 'idle'
   return db.playback
 })
 registerMock('POST', '/playback/send-volume', () => {

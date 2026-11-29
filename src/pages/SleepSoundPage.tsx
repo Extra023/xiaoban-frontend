@@ -34,14 +34,14 @@ export default function SleepSoundPage() {
           </div>
         </Block>
         <Block title="想怎样放松？不必填写偏好问卷。">
-          <BlockBtn label="听故事" tone="purple" />
+          <BlockBtn label="听音乐" tone="purple" />
           <BlockBtn label="听自然声" tone="purple" />
           <BlockBtn label="不播音频" tone="purple" />
           <div className="blk-note" style={{ marginTop: 10 }}>语音风格：温柔</div>
           <BlockBtn label="调整语音风格" tone="purple" />
         </Block>
         <Block title="长期保存前，请再次核对">
-          <div className="blk-note">仅在您选择“设为常用”后询问：将故事、温柔语气、音量30%和30分钟关闭设为常用吗？</div>
+          <div className="blk-note">仅在您选择“设为常用”后询问：将音乐、温柔语气、音量30%和30分钟关闭设为常用吗？</div>
           <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
             <button className="btn btn-purple btn-block" style={{ height: 48 }}>确认并保存</button>
             <button className="btn btn-purple-soft btn-block" style={{ height: 48 }}>暂不保存</button>

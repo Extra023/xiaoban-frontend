@@ -9,9 +9,9 @@ export default function SleepPickPage() {
     <div className="page">
       <TopBar title="睡前放松" backTo="/sleep/monitor" tone="purple" />
       <div className="page-body scroll">
-        <Block title="灯笼花园 · 温柔故事 8分钟">
-          <div className="blk-note">为您新编的故事 · 示例</div>
-          <div className="blk-note">故事结束后，轻柔雨声继续至定时关闭。</div>
+        <Block title="智能推荐 · Frost Waltz（霜之圆舞）">
+          <div className="blk-note">根据今晚情绪推荐的音乐 · 越听越放松</div>
+          <div className="blk-note">音乐结束后，轻柔雨声继续至定时关闭。</div>
         </Block>
         <div style={{ display: 'flex', gap: 10 }}>
           <button className="btn btn-purple-soft btn-block" style={{ height: 48 }} onClick={() => navigate('/sleep/swap')}>换个内容</button>

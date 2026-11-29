@@ -64,38 +64,9 @@ export interface SettingsOverview {
 
 /* ---------- 02 助眠流程与偏好 ---------- */
 
-export interface SleepEntry {
-  monitoringEnabled: boolean
-  tonightPlan?: SleepPlan
-}
-
-export interface SleepPlan {
-  story: StoryInfo
-  whiteNoise: WhiteNoiseSetting
-}
-
-export interface StoryInfo {
-  id: string
-  title: string             // 灯笼花园
-  durationMin: number       // 8
-  source: 'ai' | 'library'  // 智能生成
-}
-
 export interface WhiteNoiseSetting {
   playing: boolean
   autoCloseMinutes: number  // 0=关闭 15/30/60
-}
-
-export interface TonightNeed {
-  options: string[]         // 故事 / 聊天 / 自然音
-  selected: string[]
-  status: 'idle' | 'playing'
-}
-
-export interface SleepPreference {
-  relaxWays: string[]       // 故事 / 自然声音 / 无音频
-  relaxWay: string
-  voiceStyle: string        // 温柔
 }
 
 /* ---------- 03 个性化与逐项授权 ---------- */
@@ -180,32 +151,6 @@ export interface PlaybackState {
   result: string            // 尚无回执
   receipt: string           // 最近一次回执内容
   favorites: Array<{ name: string; favorited: boolean }>
-}
-
-/** 助眠场景（第二步确认 / 第三步播放 / 内容页推荐共用） */
-export interface SleepScene {
-  name: string              // 雨夜慢读
-  aiSuggested: boolean      // AI 建议 · 待确认
-  tags: string[]            // 放松引导 / 音乐/自然声 / 睡前故事
-  tag: string               // 当前选中标签
-  warm: string              // 温和放松 2 分钟
-  story: string             // 灯笼花园 8 分钟
-  background: string        // 轻柔雨声
-  volume: number            // 30
-  autoCloseMinutes: number  // 30
-  main: string              // 灯笼花园 · AI 故事
-  backgroundState: string   // 轻柔雨声 / 白噪音
-}
-
-/** 助眠内容与场景页（原「当晚需求」） */
-export interface SleepContent {
-  kinds: string[]
-  kind: string              // 睡前故事
-  sources: string[]
-  source: string            // AI 生成
-  storyTitle: string        // 灯笼花园
-  storyMeta: string         // AI 生成 · 8 分钟 · 温柔讲述
-  scenePending: boolean     // 待您确认
 }
 
 export interface DataOverview {

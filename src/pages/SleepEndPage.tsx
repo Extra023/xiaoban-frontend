@@ -13,7 +13,7 @@ export default function SleepEndPage() {
         <Head>播放已结束，祝您晚安</Head>
         <div className="sleep-caption">小伴已停止播放 · 定时已完成</div>
         <Block title="本次播放小结">
-          <div className="blk-note">内容：灯笼花园 · 轻柔雨声 ｜ 时长 30 分钟 · 已按定时停止</div>
+          <div className="blk-note">内容：助眠音乐 · 轻柔雨声 ｜ 时长 30 分钟 · 已按定时停止</div>
           <div className="blk-note">明早可以和小伴说说睡得怎么样 · 在健康页的「早晨说说睡得怎样」填写</div>
         </Block>
         <Block>
