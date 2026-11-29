@@ -3,10 +3,17 @@ import { TopBar } from '../components/ui'
 import { Block, BlockBtn, BottomBar } from '../components/blocks'
 
 const MAIN = ['睡得好', '一般', '没睡好']
+const TO_KEY: Record<string, string> = { 睡得好: 'good', 一般: 'ok', 没睡好: 'bad' }
 
 /** 20 晨间反馈（v4 长滚动：只问一件事 + 更多选填 + 提醒授权 + 更正删除） */
 export default function MorningFeedbackPage() {
   const [picked, setPicked] = useState<string | null>(null)
+
+  function pick(m: string) {
+    setPicked(m)
+    // 同步到本地，供助眠推荐算法参考（自述感受，非诊断）
+    localStorage.setItem('sleep.morningFeeling', TO_KEY[m] ?? '')
+  }
 
   return (
     <div className="page">
@@ -20,7 +27,7 @@ export default function MorningFeedbackPage() {
                 key={m}
                 className={`btn btn-block ${picked === m ? 'btn-teal' : 'btn-teal-soft'}`}
                 style={{ height: 48 }}
-                onClick={() => setPicked(m)}
+                onClick={() => pick(m)}
               >
                 {m}
               </button>

@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { TopBar } from '../components/ui'
 import { Head, Block, Row, BlockBtn, BottomBar } from '../components/blocks'
 import {
   AMBIENCE_SCENES, getVolume, pauseAmbience,
-  playAmbience, resumeAmbience, setVolume, stopAll,
+  playAmbience, playTrack, resumeAmbience, setVolume, stopAll,
   type AmbienceKind,
 } from '../audio/sleepAudio'
+import { findTrack } from '../audio/musicLibrary'
+import { recordPlayed } from '../audio/recommender'
 
-/** 09 正在播放（真实氛围音录音，循环播放） */
+/** 09 正在播放（氛围音场景 / 音乐库曲目 ?music=<id>，循环播放） */
 export default function SleepPlayingPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const musicId = searchParams.get('music')
+  const musicTrack = musicId ? findTrack(musicId) : null
+
   const [scene, setScene] = useState<AmbienceKind>('rain')
   const [started, setStarted] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -25,7 +31,14 @@ export default function SleepPlayingPage() {
   }, [])
 
   function start() {
-    if (soundOn) playAmbience(scene)
+    if (soundOn) {
+      if (musicTrack) {
+        playTrack(musicTrack.src)
+        recordPlayed(musicTrack.id)
+      } else {
+        playAmbience(scene)
+      }
+    }
     setStarted(true)
     setPlaying(true)
   }
@@ -77,8 +90,12 @@ export default function SleepPlayingPage() {
     setSoundOn((on) => {
       const next = !on
       if (started && playing) {
-        if (next) playAmbience(scene)
-        else pauseAmbience()
+        if (next) {
+          if (musicTrack) playTrack(musicTrack.src)
+          else playAmbience(scene)
+        } else {
+          pauseAmbience()
+        }
       }
       return next
     })
@@ -100,7 +117,7 @@ export default function SleepPlayingPage() {
     <div className="page">
       <TopBar title="正在播放" backTo="/sleep/pick" tone="purple" />
       <div className="page-body scroll">
-        <Block title={AMBIENCE_SCENES[scene].label}>
+        <Block title={musicTrack ? musicTrack.title : AMBIENCE_SCENES[scene].label}>
           <div className="blk-note">{statusText}</div>
         </Block>
         {!started && (
@@ -125,9 +142,9 @@ export default function SleepPlayingPage() {
         <Block>
           <div className="blk-note">也可以直接说：“暂停”“停止”或“声音小一点”。</div>
         </Block>
+        {!musicTrack && (
         <Block>
-          {(Object.keys(AMBIENCE_SCENES) as AmbienceKind[]).map((key) => (
-            <Row
+          {(Object.keys(AMBIENCE_SCENES) as AmbienceKind[]).map((key) => (            <Row
               key={key}
               title={AMBIENCE_SCENES[key].label}
               sub={key === 'white' ? '本地生成 · 柔和气流感' : '真实环境录音 · 循环播放'}
@@ -137,6 +154,7 @@ export default function SleepPlayingPage() {
             />
           ))}
         </Block>
+        )}
         <Block>
           <Row title="收藏此场景" sub="仅作偏好线索，不自动长期保存" action="收藏" tone="purple" />
           <Row title="换个内容" action="选择" tone="purple" onClick={() => navigate('/sleep/swap')} />

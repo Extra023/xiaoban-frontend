@@ -1,14 +1,60 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TopBar } from '../components/ui'
 import { Head, Block, Row } from '../components/blocks'
+import {
+  MOOD_OPTIONS, currentAffectState, loadMood, recommendSleepPlaylist,
+  saveMood, type EveningMood, type Recommendation,
+} from '../audio/recommender'
 
-/** 10 换个内容（v4 长滚动：内容入口 + 更多 + 自己搭配 + 推荐 + 提醒边界） */
+/** 10 换个内容（v4 长滚动：智能推荐音乐 + 内容入口 + 更多 + 自己搭配） */
 export default function SleepSwapPage() {
   const navigate = useNavigate()
+  const [mood, setMood] = useState<EveningMood | null>(loadMood())
+  const [playlist, setPlaylist] = useState<Recommendation[]>([])
+
+  useEffect(() => {
+    setPlaylist(recommendSleepPlaylist(currentAffectState()))
+  }, [mood])
+
+  function pickMood(next: EveningMood) {
+    setMood(next)
+    saveMood(next)
+  }
+
   return (
     <div className="page">
       <TopBar title="换个内容" backTo="/sleep/pick" tone="purple" />
       <div className="page-body scroll">
+        <Block title="今晚智能推荐">
+          <div className="blk-note">根据您的情绪变化推荐音乐库曲目 · 越听越放松</div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+            {MOOD_OPTIONS.map((o) => (
+              <button
+                key={o.key}
+                className={`btn ${mood === o.key ? 'btn-purple' : 'btn-purple-soft'}`}
+                style={{ height: 44, padding: '0 18px', borderRadius: 22 }}
+                onClick={() => pickMood(o.key)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <div style={{ height: 10 }} />
+          {playlist.length === 0 && <div className="blk-note">正在为您挑选…</div>}
+          {playlist.map((r, i) => (
+            <Row
+              key={r.track.id}
+              title={`${i + 1}. ${r.track.title}`}
+              sub={r.reason}
+              action={i === 0 ? '播放' : '稍后'}
+              tone="purple"
+              onClick={() => navigate(`/sleep/playing?music=${r.track.id}`)}
+            />
+          ))}
+          <div className="blk-note" style={{ marginTop: 6 }}>只是建议，不自动播放；您随时可以换</div>
+        </Block>
+        <Head>更多内容</Head>
         <Block>
           <Row title="听睡前故事" action="选择" tone="purple" />
           <Row title="听雨声" action="选择" tone="purple" />
@@ -38,20 +84,6 @@ export default function SleepSwapPage() {
             <button className="btn btn-purple btn-block" style={{ height: 48 }}>选这个内容</button>
             <button className="btn btn-purple-soft btn-block" style={{ height: 48 }}>换个推荐</button>
           </div>
-        </Block>
-        <Block>
-          <Row title="声音与定时" sub="本次音量30% · 默认30分钟关闭" action="更改" tone="purple" onClick={() => navigate('/sleep/sound')} />
-        </Block>
-        <Head>可选提醒与晨间反馈</Head>
-        <Block>
-          <Row title="睡前提醒" sub="未授权 · 当前关闭" action="设置" tone="purple" />
-        </Block>
-        <Block>
-          <div className="blk-note">睡前提醒和后续关怀均须预先单独授权，可随时撤回。不从沉默或播放推断就寝、入睡。</div>
-          <div className="blk-note">本次临时选择在结束后清除；保存长期偏好需另行明确确认。</div>
-        </Block>
-        <Block>
-          <Row title="早晨说说睡得怎样" sub="可跳过 · 主观感受与设备数据分开" action="填写" tone="purple" onClick={() => navigate('/health/feedback')} />
         </Block>
       </div>
     </div>

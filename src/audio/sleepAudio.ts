@@ -66,6 +66,16 @@ export function stopAmbience(): void {
   }
 }
 
+/** 播放音乐库单曲（循环） */
+export function playTrack(src: string): void {
+  stopAmbience()
+  const el = new Audio(src)
+  el.loop = true
+  el.volume = volume
+  void el.play().catch(() => undefined)
+  ambience = el
+}
+
 export function isAmbienceOn(): boolean {
   return ambience != null
 }

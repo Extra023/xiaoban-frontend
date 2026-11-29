@@ -1,0 +1,213 @@
+/* ============================================================
+ * 适老助眠 · 情绪感知音乐推荐算法
+ *
+ * 设计依据（文献要点）：
+ * 1. Thayer / Russell 二维情绪模型：情绪由效价 valence（愉悦—不悦）
+ *    与唤醒度 arousal（激动—平静）刻画，音乐情感推荐的主流表示。
+ * 2. ISO 原则（音乐治疗，Starcke et al. 2021, PMC8656869）：
+ *    先播放与当前情绪"同频"的音乐建立接纳，再逐步引导向目标情绪
+ *    转移——比直接播放目标状态音乐更顺滑、不引起抵触。
+ * 3. 助眠音乐的理想情感空间：接近中性的效价 + 低唤醒
+ *    （Emotion-Aware Music Recommendation 研究对助眠曲目的实验结论）。
+ * 4. 老年听众所爱：正/中性效价 + 低唤醒，且熟悉度权重显著高于年轻组
+ *    （"Tune Yourself In" 跨年龄研究；Bottiroli 2014 关于 tempo/mode
+ *    对老年人认知与情绪的影响）。
+ * 5. 入睡引导应选慢速（BPM 低）、无歌词的纯器乐，避免突强动态。
+ *
+ * 输入信号（全部本地、隐私优先，可单机演示）：
+ * - 今晚自报情绪（平静/有点烦/疲惫/高兴）——助眠入口手动选择
+ * - 晨间反馈（睡得好/一般/没睡好）——健康模块已有数据
+ * - 时段（22 点后加深低唤醒倾向）与近端多样性（防重复疲劳）
+ *
+ * 输出：3–5 首的入睡引导播放列表（首曲贴合当前情绪，随后渐进降唤醒）。
+ * ============================================================ */
+
+import { MUSIC_LIBRARY, type MusicTrack } from './musicLibrary'
+
+/** 用户情绪状态（输入） */
+export type EveningMood = 'calm' | 'anxious' | 'tired' | 'happy'
+export type MorningFeeling = 'good' | 'ok' | 'bad'
+
+export interface UserAffectState {
+  /** 今晚自报情绪（助眠入口选择） */
+  mood: EveningMood | null
+  /** 最近一次晨间反馈 */
+  morningFeeling: MorningFeeling | null
+  /** 当前小时（0–23） */
+  hour: number
+  /** 近期已播放曲目 id（近端多样性约束） */
+  recentTrackIds: string[]
+}
+
+/** 播放列表单项 */
+export interface Recommendation {
+  track: MusicTrack
+  /** 推荐理由（适老化文案） */
+  reason: string
+}
+
+/* ---------- 情绪 → valence/arousal 映射 ---------- */
+
+/** 自报情绪在 VA 空间中的位置（先验估计） */
+const MOOD_VA: Record<EveningMood, { v: number; a: number; label: string }> = {
+  calm:   { v: 0.6,  a: 0.3,  label: '平静' },
+  anxious:{ v: 0.35, a: 0.75, label: '有点烦' },
+  tired:  { v: 0.45, a: 0.35, label: '疲惫' },
+  happy:  { v: 0.75, a: 0.6,  label: '高兴' },
+}
+
+/* ---------- 目标状态 ---------- */
+
+/** 助眠目标区：中性效价 ±，低唤醒（文献 3） */
+const TARGET_VALENCE = 0.55
+const TARGET_AROUSAL_MAX = 0.25
+
+/* ---------- 权重（适老偏好标定） ---------- */
+
+const W_VALENCE = 0.25    // 效价贴合
+const W_AROUSAL = 0.35    // 唤醒度引导（助眠的核心杠杆，权重最高）
+const W_FAMILIAR = 0.25   // 熟悉度（老年群体显著偏好熟悉曲目）
+const W_DIVERSITY = 0.1   // 近端多样性
+const W_TEMPO = 0.05      // 慢速倾向
+
+/** 熟悉度权重随自报情绪微调：焦虑时更依赖熟悉曲目获得安全感 */
+function familiarWeight(mood: EveningMood | null): number {
+  return mood === 'anxious' ? W_FAMILIAR * 1.4 : W_FAMILIAR
+}
+
+/* ---------- 评分函数 ---------- */
+
+function scoreTrack(track: MusicTrack, targetArousal: number, state: UserAffectState): number {
+  const valenceFit = 1 - Math.abs(track.valence - TARGET_VALENCE)
+  const arousalFit = 1 - Math.abs(track.arousal - targetArousal)
+  const familiar = track.familiarity
+  const diversity = state.recentTrackIds.includes(track.id) ? 0 : 1
+  const tempoFit = 1 - Math.min(1, track.bpm / 200) // 越慢越贴合入睡
+  return (
+    W_VALENCE * valenceFit +
+    W_AROUSAL * arousalFit +
+    familiarWeight(state.mood) * familiar +
+    W_DIVERSITY * diversity +
+    W_TEMPO * tempoFit
+  )
+}
+
+/* ---------- 主算法：ISO 渐进引导播放列表 ---------- */
+
+/**
+ * 生成入睡引导播放列表：
+ * 第 1 首贴合当前情绪（ISO 原则的"同频"阶段），
+ * 之后每首将目标唤醒度向低唤醒区推进一档，直至进入目标区间，
+ * 每档内取评分最高且未选过的曲目。全程保持纯器乐硬约束。
+ */
+export function recommendSleepPlaylist(state: UserAffectState, length = 4): Recommendation[] {
+  const moodVa = state.mood ? MOOD_VA[state.mood] : null
+
+  // 起始唤醒度：自报情绪优先；缺省时按晨间反馈推断（没睡好→更疲惫更低唤醒）
+  let startArousal = moodVa?.a ?? 0.45
+  if (!moodVa && state.morningFeeling === 'bad') startArousal = 0.3
+  if (!moodVa && state.morningFeeling === 'good') startArousal = 0.5
+
+  // 时段修正：22 点后（临近入睡）起始唤醒度上限收紧
+  if (state.hour >= 22) startArousal = Math.min(startArousal, 0.35)
+
+  const picked: MusicTrack[] = []
+  const pool = MUSIC_LIBRARY.filter((t) => t.instrumental)
+
+  for (let i = 0; i < length; i++) {
+    // ISO 推进：每档向目标区靠近 1/length 步长
+    const step = (startArousal - TARGET_AROUSAL_MAX) / length
+    const targetArousal = Math.max(TARGET_AROUSAL_MAX, startArousal - step * i)
+
+    // 硬约束：不播放比"当前档"唤醒度更高的曲目（防止情绪突增）
+    const candidates = pool.filter(
+      (t) => !picked.includes(t) && t.arousal <= targetArousal + 0.15,
+    )
+    if (!candidates.length) break
+
+    let best: MusicTrack | null = null
+    if (i === 0 && startArousal > 0.5) {
+      // ISO 同频阶段：情绪偏高时，首曲直接选"最接近当前唤醒度"的曲目建立接纳，
+      // 不用综合分（避免熟悉度把曲目拉回低唤醒，违背同频原则）
+      let bestD = Infinity
+      for (const t of candidates) {
+        const d = Math.abs(t.arousal - startArousal)
+        if (d < bestD) { bestD = d; best = t }
+      }
+    } else {
+      let bestScore = -Infinity
+      for (const t of candidates) {
+        const s = scoreTrack(t, targetArousal, state)
+        if (s > bestScore) { bestScore = s; best = t }
+      }
+    }
+    if (best) picked.push(best)
+  }
+
+  return picked.map((track, i) => ({
+    track,
+    reason: buildReason(track, i, state),
+  }))
+}
+
+/* ---------- 适老化推荐理由文案 ---------- */
+
+function buildReason(track: MusicTrack, index: number, state: UserAffectState): string {
+  const moodLabel = state.mood ? MOOD_VA[state.mood].label : null
+  if (index === 0) {
+    if (moodLabel === '有点烦') return '先陪您静静心，曲子很缓'
+    if (moodLabel === '疲惫') return '这首轻，不吵人'
+    if (moodLabel === '高兴') return '跟着您的好兴致，慢慢慢下来'
+    return '从这首开始，慢慢放松'
+  }
+  if (track.familiarity >= 0.6) return '您可能听过这首老曲子'
+  if (track.arousal <= 0.15) return '越来越轻，准备入睡'
+  return '继续往下放松'
+}
+
+/* ---------- 情绪输入的小工具（页面用） ---------- */
+
+export const MOOD_OPTIONS: Array<{ key: EveningMood; label: string }> = [
+  { key: 'calm', label: '平静' },
+  { key: 'anxious', label: '有点烦' },
+  { key: 'tired', label: '疲惫' },
+  { key: 'happy', label: '高兴' },
+]
+
+const MOOD_KEY = 'sleep.eveningMood'
+const MORNING_KEY = 'sleep.morningFeeling'
+const RECENT_KEY = 'sleep.recentTracks'
+
+export function loadMood(): EveningMood | null {
+  const v = localStorage.getItem(MOOD_KEY)
+  return v && v in MOOD_VA ? (v as EveningMood) : null
+}
+export function saveMood(mood: EveningMood): void {
+  localStorage.setItem(MOOD_KEY, mood)
+}
+export function loadMorningFeeling(): MorningFeeling | null {
+  const v = localStorage.getItem(MORNING_KEY)
+  return v === 'good' || v === 'ok' || v === 'bad' ? v : null
+}
+export function loadRecentTracks(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+export function recordPlayed(trackId: string): void {
+  const list = [trackId, ...loadRecentTracks()].slice(0, 10)
+  localStorage.setItem(RECENT_KEY, JSON.stringify(list))
+}
+
+/** 组装当前用户状态（页面调用入口） */
+export function currentAffectState(): UserAffectState {
+  return {
+    mood: loadMood(),
+    morningFeeling: loadMorningFeeling(),
+    hour: new Date().getHours(),
+    recentTrackIds: loadRecentTracks(),
+  }
+}

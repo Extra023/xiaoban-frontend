@@ -60,6 +60,8 @@ npm run build    # 生产构建（tsc + vite）
 
 **助眠音频素材**：`public/audio/rain-loop.mp3`（自然雨声）、`forest-rain.mp3`（森林夜雨）来自 [Mixkit](https://mixkit.co)（Mixkit License：免费可商用、无需署名）；`white.wav` 等由 `scripts/gen-sleep-audio.mjs` 本地程序化生成。
 
+**助眠音乐库与情绪推荐**：`public/audio/music/` 收录 10 首开源曲目（Kevin MacLeod，CC BY 4.0；肖邦/德彪西，公有领域录音，Wikimedia Commons）。`src/audio/recommender.ts` 实现情绪感知推荐：基于 Thayer/Russell 效价-唤醒模型与音乐治疗的 ISO 原则（先同频、再渐进降唤醒），结合老年群体"熟悉度优先、正/中性效价 + 低唤醒"的偏好结论与晨间反馈、时段信号生成入睡引导播放列表；在「换个内容」页选择今晚情绪即可查看推荐并播放。
+
 浏览器音频播放（Qwen TTS 启用后走 `GET /api/voice/browser-output/*`）已在适配层预留，待语音组开启 `HAPIC_QWEN_TTS_ENABLED=1` 后接通。
 
 ## 说明
