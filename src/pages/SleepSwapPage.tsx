@@ -28,7 +28,12 @@ export default function SleepSwapPage() {
       <div className="page-body scroll">
         <Block title="今晚智能推荐">
           <div className="blk-note">① 先选今晚情绪</div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span aria-hidden style={{
+              width: 32, height: 32, borderRadius: 16, flexShrink: 0,
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              background: 'var(--purple-l)', color: 'var(--purple-d)', fontWeight: 700, fontSize: 16,
+            }}>②</span>
             {MOOD_OPTIONS.map((o) => (
               <button
                 key={o.key}
