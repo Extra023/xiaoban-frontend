@@ -27,7 +27,7 @@ export default function SleepSwapPage() {
       <TopBar title="换个内容" backTo="/sleep/pick" tone="purple" />
       <div className="page-body scroll">
         <Block title="今晚智能推荐">
-          <div className="blk-note">根据您的情绪变化推荐音乐库曲目 · 越听越放松</div>
+          <div className="blk-note">① 先选今晚情绪</div>
           <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
             {MOOD_OPTIONS.map((o) => (
               <button
@@ -41,18 +41,24 @@ export default function SleepSwapPage() {
             ))}
           </div>
           <div style={{ height: 10 }} />
-          {playlist.length === 0 && <div className="blk-note">正在为您挑选…</div>}
-          {playlist.map((r, i) => (
-            <Row
-              key={r.track.id}
-              title={`${i + 1}. ${r.track.title}`}
-              sub={r.reason}
-              action={i === 0 ? '播放' : '稍后'}
-              tone="purple"
-              onClick={() => navigate(`/sleep/playing?music=${r.track.id}`)}
-            />
-          ))}
-          <div className="blk-note" style={{ marginTop: 6 }}>只是建议，不自动播放；您随时可以换</div>
+          {mood && (
+            <>
+              <div className="blk-note">③ 推荐：{playlist.length > 0 ? `${playlist[0].track.title}等 ${playlist.length} 首` : ''}</div>
+              <div className="blk-note" style={{ marginTop: 2 }}>先同频陪伴，再慢慢降速</div>
+              <div style={{ height: 6 }} />
+              {playlist.map((r, i) => (
+                <Row
+                  key={r.track.id}
+                  title={`${i + 1}. ${r.track.title}`}
+                  sub={r.reason}
+                  action="播放"
+                  tone="purple"
+                  onClick={() => navigate(`/sleep/playing?music=${r.track.id}`)}
+                />
+              ))}
+            </>
+          )}
+          {mood && <div className="blk-note" style={{ marginTop: 6 }}>只是建议，不自动播放；您随时可以换</div>}
         </Block>
         <Head>更多内容</Head>
         <Block>
