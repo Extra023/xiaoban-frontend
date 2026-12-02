@@ -31,14 +31,14 @@ export interface MusicTrack {
 
 export const MUSIC_LIBRARY: MusicTrack[] = [
   {
-    id: 'gymnopedie-1',
-    title: 'Gymnopedie No.1（萨蒂：裸体歌舞第一号）',
-    artist: 'Kevin MacLeod（Satie 曲）',
-    src: '/audio/music/Gymnopedie No 1.mp3',
-    license: 'CC BY 4.0',
-    valence: 0.61, arousal: 0.09, bpm: 69,
-    familiarity: 0.7, instrumental: true,
-    tags: ['钢琴', '经典', '舒缓'],
+    id: 'beethoven-moonlight-1',
+    title: '贝多芬：月光奏鸣曲（第一乐章）',
+    artist: 'L. v. Beethoven（Wikimedia Commons 录音）',
+    src: '/audio/music/Beethoven - Moonlight Sonata.ogg',
+    license: '公有领域',
+    valence: 0.57, arousal: 0.2, bpm: 50,
+    familiarity: 0.8, instrumental: true,
+    tags: ['钢琴', '经典', '静谧'],
   },
   {
     id: 'chopin-nocturne-op9-2',

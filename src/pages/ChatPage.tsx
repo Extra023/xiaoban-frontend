@@ -3,6 +3,7 @@ import { getMessages, pushAssistantReply, sendMessage, sendTextTurnOnline } from
 import { isHapicOnline } from '../api/hapic'
 import { FALLBACK_REPLY, SAMPLE_REPLIES } from '../api/chat'
 import { isSpeechInputSupported, startSpeechSession } from '../audio/speechInput'
+import { recordChatSignal } from '../audio/recommender'
 import type { ChatMessage } from '../api/types'
 import { TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
@@ -71,6 +72,7 @@ export default function ChatPage() {
   async function send(override?: string) {
     const text = (override ?? input).trim()
     if (!text || sending) return
+    recordChatSignal(text)
     setSending(true)
     try {
       let reply: string | null = null

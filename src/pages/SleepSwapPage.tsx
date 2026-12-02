@@ -3,14 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { TopBar } from '../components/ui'
 import { Head, Block, Row } from '../components/blocks'
 import {
-  MOOD_OPTIONS, currentAffectState, loadMood, recommendSleepPlaylist,
+  MOOD_OPTIONS, currentAffectState, recommendSleepPlaylist,
   saveMood, type EveningMood, type Recommendation,
 } from '../audio/recommender'
 
 /** 10 换个内容（v4 长滚动：智能推荐音乐 + 内容入口 + 更多 + 自己搭配） */
 export default function SleepSwapPage() {
   const navigate = useNavigate()
-  const [mood, setMood] = useState<EveningMood | null>(loadMood())
+  // 初始选中项 = 当前生效情绪（手动选择或聊天识别，取较新者），与推荐结果保持一致
+  const [mood, setMood] = useState<EveningMood | null>(currentAffectState().mood)
   const [playlist, setPlaylist] = useState<Recommendation[]>([])
 
   useEffect(() => {

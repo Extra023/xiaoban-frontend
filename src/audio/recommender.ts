@@ -15,7 +15,8 @@
  * 5. 入睡引导应选慢速（BPM 低）、无歌词的纯器乐，避免突强动态。
  *
  * 输入信号（全部本地、隐私优先，可单机演示）：
- * - 今晚自报情绪（平静/有点烦/疲惫/高兴）——助眠入口手动选择
+ * - 今晚自报情绪（平静/有点烦/疲惫/高兴）——助眠入口手动选择（优先级最高）
+ * - 语音聊天内容——老人对小伴说的话做关键词情绪识别（未手动选择时使用）
  * - 晨间反馈（睡得好/一般/没睡好）——健康模块已有数据
  * - 时段（22 点后加深低唤醒倾向）与近端多样性（防重复疲劳）
  *
@@ -179,11 +180,22 @@ const MORNING_KEY = 'sleep.morningFeeling'
 const RECENT_KEY = 'sleep.recentTracks'
 
 export function loadMood(): EveningMood | null {
-  const v = localStorage.getItem(MOOD_KEY)
-  return v && v in MOOD_VA ? (v as EveningMood) : null
+  return loadMoodEntry()?.mood ?? null
+}
+
+/** 手动选择的时间戳（兼容旧版纯字符串存储） */
+function loadMoodEntry(): { mood: EveningMood; at: number } | null {
+  const raw = localStorage.getItem(MOOD_KEY)
+  if (!raw) return null
+  if (raw in MOOD_VA) return { mood: raw as EveningMood, at: 0 }
+  try {
+    const v = JSON.parse(raw)
+    if (v && v.mood in MOOD_VA && typeof v.at === 'number') return { mood: v.mood, at: v.at }
+  } catch { /* 忽略坏数据 */ }
+  return null
 }
 export function saveMood(mood: EveningMood): void {
-  localStorage.setItem(MOOD_KEY, mood)
+  localStorage.setItem(MOOD_KEY, JSON.stringify({ mood, at: Date.now() }))
 }
 export function loadMorningFeeling(): MorningFeeling | null {
   const v = localStorage.getItem(MORNING_KEY)
@@ -202,10 +214,73 @@ export function recordPlayed(trackId: string): void {
   localStorage.setItem(RECENT_KEY, JSON.stringify(list))
 }
 
-/** 组装当前用户状态（页面调用入口） */
+/* ---------- 语音聊天 → 情绪识别（本地关键词，不外传） ---------- */
+
+const CHAT_SIGNAL_KEY = 'sleep.chatSignals'
+
+/** 负面口语短语：先剔除再匹配，防止「睡不好」被「好」误伤 */
+const NEG_PHRASES = ['睡不好', '没睡好', '睡不着', '不好受', '不舒服', '不好']
+
+/** 适老口语情绪词表 */
+const CHAT_MOOD_WORDS: Array<{ mood: EveningMood; words: string[] }> = [
+  { mood: 'anxious', words: ['烦', '愁', '担心', '着急', '心慌', '焦虑', '生气', '害怕', '孤独', '寂寞', '想家', '上火', '烦躁'] },
+  { mood: 'tired', words: ['累', '乏', '疲惫', '没精神', '没力气', '没劲', '困', '腰酸', '腿疼', '头晕', '难受', '失眠'] },
+  { mood: 'happy', words: ['高兴', '开心', '挺好', '舒服', '踏实', '放心', '乐', '美', '爽', '不错'] },
+  { mood: 'calm', words: ['平静', '安静', '平和', '还好', '一般', '没事', '稳定'] },
+]
+
+/** 从老人发送的一句话里识别情绪；识别不到返回 null */
+export function inferMoodFromText(text: string): EveningMood | null {
+  let t = text
+  for (const p of NEG_PHRASES) {
+    if (t.includes(p)) { t = t.split(p).join(''); return 'tired' }
+  }
+  let best: EveningMood | null = null
+  let bestHits = 0
+  for (const { mood, words } of CHAT_MOOD_WORDS) {
+    const hits = words.filter((w) => t.includes(w)).length
+    if (hits > bestHits) { bestHits = hits; best = mood }
+  }
+  return bestHits > 0 ? best : null
+}
+
+/** 聊天层每收到一条老人消息时调用（语音转写或打字均可） */
+export function recordChatSignal(text: string): void {
+  const mood = inferMoodFromText(text)
+  if (!mood) return
+  let list: Array<{ mood: EveningMood; at: number }> = []
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAT_SIGNAL_KEY) ?? '[]')
+    if (Array.isArray(v)) list = v
+  } catch { /* 忽略坏数据 */ }
+  list = [{ mood, at: Date.now() }, ...list].slice(0, 5)
+  localStorage.setItem(CHAT_SIGNAL_KEY, JSON.stringify(list))
+}
+
+/** 最近一次 24 小时内的聊天情绪（含时间戳；无则 null） */
+export function loadChatMoodEntry(): { mood: EveningMood; at: number } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAT_SIGNAL_KEY) ?? '[]')
+    if (Array.isArray(v) && v.length && Date.now() - v[0].at < 24 * 3600 * 1000) {
+      return v[0].mood in MOOD_VA ? { mood: v[0].mood, at: v[0].at } : null
+    }
+  } catch { /* 忽略坏数据 */ }
+  return null
+}
+
+/** 最近一次 24 小时内的聊天情绪（无则 null） */
+export function loadChatMood(): EveningMood | null {
+  return loadChatMoodEntry()?.mood ?? null
+}
+
+/** 组装当前用户状态（页面调用入口）：
+ * 手动选择的情绪与聊天识别到的情绪，取时间更新的那一个 */
 export function currentAffectState(): UserAffectState {
+  const chip = loadMoodEntry()
+  const chat = loadChatMoodEntry()
+  const mood = (chat && (!chip || chat.at > chip.at)) ? chat.mood : (chip?.mood ?? null)
   return {
-    mood: loadMood(),
+    mood,
     morningFeeling: loadMorningFeeling(),
     hour: new Date().getHours(),
     recentTrackIds: loadRecentTracks(),
