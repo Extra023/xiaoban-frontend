@@ -3,24 +3,27 @@ import { useNavigate } from 'react-router-dom'
 import { TopBar } from '../components/ui'
 import { Head, Block, Row } from '../components/blocks'
 import {
-  MOOD_OPTIONS, currentAffectState, recommendSleepPlaylist,
+  MOOD_OPTIONS, currentAffectState, currentMood, recommendSleepPlaylist,
   saveMood, type EveningMood, type Recommendation,
 } from '../audio/recommender'
 
-/** 10 换个内容（v4 长滚动：智能推荐音乐 + 内容入口 + 更多 + 自己搭配） */
+/** 10 换个内容（默认按聊天识别情绪自动推荐；手动选心情为备选入口） */
 export default function SleepSwapPage() {
   const navigate = useNavigate()
-  // 初始选中项 = 当前生效情绪（手动选择或聊天识别，取较新者），与推荐结果保持一致
-  const [mood, setMood] = useState<EveningMood | null>(currentAffectState().mood)
+  const [moodInfo, setMoodInfo] = useState(currentMood())
+  const [showPicker, setShowPicker] = useState(false)
   const [playlist, setPlaylist] = useState<Recommendation[]>([])
+  const mood = moodInfo.mood
+  const moodLabel = MOOD_OPTIONS.find((o) => o.key === mood)?.label
 
   useEffect(() => {
     setPlaylist(recommendSleepPlaylist(currentAffectState()))
-  }, [mood])
+  }, [moodInfo])
 
   function pickMood(next: EveningMood) {
-    setMood(next)
     saveMood(next)
+    setMoodInfo(currentMood())
+    setShowPicker(false)
   }
 
   return (
@@ -28,43 +31,50 @@ export default function SleepSwapPage() {
       <TopBar title="换个内容" backTo="/sleep/pick" tone="purple" />
       <div className="page-body scroll">
         <Block title="今晚智能推荐">
-          <div className="blk-note">① 先选今晚情绪</div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span aria-hidden style={{
-              width: 32, height: 32, borderRadius: 16, flexShrink: 0,
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              background: 'var(--purple-l)', color: 'var(--purple-d)', fontWeight: 700, fontSize: 16,
-            }}>②</span>
-            {MOOD_OPTIONS.map((o) => (
-              <button
-                key={o.key}
-                className={`btn ${mood === o.key ? 'btn-purple' : 'btn-purple-soft'}`}
-                style={{ height: 44, padding: '0 18px', borderRadius: 22 }}
-                onClick={() => pickMood(o.key)}
-              >
-                {o.label}
-              </button>
-            ))}
+          <div className="blk-note">
+            {mood
+              ? (moodInfo.source === 'chat'
+                ? `根据您和小伴最近的聊天，今晚心情：${moodLabel}`
+                : `今晚心情：${moodLabel}（您手动选的）`)
+              : '还没聊到心情，先按放松给您推荐'}
           </div>
-          <div style={{ height: 10 }} />
-          {mood && (
-            <>
-              <div className="blk-note">③ 推荐：{playlist.length > 0 ? `${playlist[0].track.title}等 ${playlist.length} 首` : ''}</div>
-              <div className="blk-note" style={{ marginTop: 2 }}>先同频陪伴，再慢慢降速</div>
-              <div style={{ height: 6 }} />
-              {playlist.map((r, i) => (
-                <Row
-                  key={r.track.id}
-                  title={`${i + 1}. ${r.track.title}`}
-                  sub={r.reason}
-                  action="播放"
-                  tone="purple"
-                  onClick={() => navigate(`/sleep/playing?music=${r.track.id}`)}
-                />
+          <div style={{ marginBottom: 8 }}>
+            <button
+              className="btn btn-ghost"
+              style={{ height: 36, padding: '0 12px', fontSize: 14 }}
+              onClick={() => setShowPicker((v) => !v)}
+            >
+              {showPicker ? '收起' : '想换个心情？点这里'}
+            </button>
+          </div>
+          {showPicker && (
+            <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+              {MOOD_OPTIONS.map((o) => (
+                <button
+                  key={o.key}
+                  className={`btn ${mood === o.key ? 'btn-purple' : 'btn-purple-soft'}`}
+                  style={{ height: 44, padding: '0 18px', borderRadius: 22 }}
+                  onClick={() => pickMood(o.key)}
+                >
+                  {o.label}
+                </button>
               ))}
-            </>
+            </div>
           )}
-          {mood && <div className="blk-note" style={{ marginTop: 6 }}>只是建议，不自动播放；您随时可以换</div>}
+          <div className="blk-note">推荐：{playlist.length > 0 ? `${playlist[0].track.title}等 ${playlist.length} 首` : '正在为您挑选…'}</div>
+          <div className="blk-note" style={{ marginTop: 2 }}>先同频陪伴，再慢慢降速</div>
+          <div style={{ height: 6 }} />
+          {playlist.map((r, i) => (
+            <Row
+              key={r.track.id}
+              title={`${i + 1}. ${r.track.title}`}
+              sub={r.reason}
+              action="播放"
+              tone="purple"
+              onClick={() => navigate(`/sleep/playing?music=${r.track.id}`)}
+            />
+          ))}
+          <div className="blk-note" style={{ marginTop: 6 }}>只是建议，不自动播放；您随时可以换</div>
         </Block>
         <Head>更多内容</Head>
         <Block>

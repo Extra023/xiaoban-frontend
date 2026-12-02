@@ -273,14 +273,19 @@ export function loadChatMood(): EveningMood | null {
   return loadChatMoodEntry()?.mood ?? null
 }
 
-/** 组装当前用户状态（页面调用入口）：
- * 手动选择的情绪与聊天识别到的情绪，取时间更新的那一个 */
-export function currentAffectState(): UserAffectState {
+/** 当前生效情绪及其来源（manual=手动选择 / chat=聊天识别；取时间较新者） */
+export function currentMood(): { mood: EveningMood | null; source: 'manual' | 'chat' | null } {
   const chip = loadMoodEntry()
   const chat = loadChatMoodEntry()
-  const mood = (chat && (!chip || chat.at > chip.at)) ? chat.mood : (chip?.mood ?? null)
+  if (chat && (!chip || chat.at > chip.at)) return { mood: chat.mood, source: 'chat' }
+  if (chip) return { mood: chip.mood, source: 'manual' }
+  return { mood: null, source: null }
+}
+
+/** 组装当前用户状态（页面调用入口） */
+export function currentAffectState(): UserAffectState {
   return {
-    mood,
+    mood: currentMood().mood,
     morningFeeling: loadMorningFeeling(),
     hour: new Date().getHours(),
     recentTrackIds: loadRecentTracks(),
