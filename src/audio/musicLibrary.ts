@@ -26,6 +26,12 @@ export interface MusicTrack {
   familiarity: number
   /** 纯器乐（无歌词；助眠场景建议仅使用纯器乐） */
   instrumental: boolean
+  /** 乐器构成（人工标注，与分析引擎的 instrumentHint 互证） */
+  instruments: string[]
+  /** 氛围标签（情绪范围的氛围面向：静谧/温暖/安稳/梦幻…） */
+  atmosphere: string[]
+  /** 情绪范围 0–1：窗口化唤醒度 P90–P10（实测，越窄越稳定，入睡引导偏好窄范围） */
+  moodRange: number
   tags: string[]
 }
 
@@ -38,6 +44,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: '公有领域',
     valence: 0.57, arousal: 0.2, bpm: 50,
     familiarity: 0.8, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['静谧', '深沉'], moodRange: 0.05,
     tags: ['钢琴', '经典', '静谧'],
   },
   {
@@ -48,6 +55,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: '公有领域',
     valence: 0.66, arousal: 0.12, bpm: 64,
     familiarity: 0.85, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['温柔', '怀旧'], moodRange: 0.23,
     tags: ['钢琴', '经典', '怀旧'],
   },
   {
@@ -58,6 +66,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: '公有领域',
     valence: 0.65, arousal: 0.14, bpm: 60,
     familiarity: 0.6, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['静谧', '朦胧'], moodRange: 0.14,
     tags: ['钢琴', '印象派', '静谧'],
   },
   {
@@ -68,6 +77,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.7, arousal: 0.1, bpm: 61,
     familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['安宁', '冥想'], moodRange: 0.03,
     tags: ['冥想', '钢琴', '低唤醒'],
   },
   {
@@ -78,6 +88,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.69, arousal: 0.09, bpm: 48,
     familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴', '氛围垫底'], atmosphere: ['温暖', '漂浮'], moodRange: 0.05,
     tags: ['氛围', '柔和'],
   },
   {
@@ -88,6 +99,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.58, arousal: 0.14, bpm: 50,
     familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴', '氛围垫底'], atmosphere: ['安稳', '低回'], moodRange: 0.21,
     tags: ['氛围', '低能量'],
   },
   {
@@ -98,6 +110,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.65, arousal: 0.08, bpm: 53,
     familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['宁静', '清澈'], moodRange: 0.05,
     tags: ['钢琴', '宁静'],
   },
   {
@@ -108,6 +121,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.71, arousal: 0.09, bpm: 98,
     familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['梦幻', '怀旧'], moodRange: 0.01,
     tags: ['怀旧', '轻缓'],
   },
   {
@@ -118,6 +132,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.55, arousal: 0.23, bpm: 42,
     familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['轻盈', '圆舞'], moodRange: 0.24,
     tags: ['圆舞曲', '曲库最高唤醒'],
   },
   {
@@ -128,6 +143,7 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     license: 'CC BY 4.0',
     valence: 0.7, arousal: 0.03, bpm: 44,
     familiarity: 0.3, instrumental: true,
+    instruments: ['合成器垫底'], atmosphere: ['缥缈', '极静'], moodRange: 0.02,
     tags: ['氛围', '曲库最低唤醒'],
   },
 ]

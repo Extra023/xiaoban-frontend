@@ -18,6 +18,12 @@ interface TrackFeatures {
   valence: number
   meanRms: number
   centroidHz: number
+  /** 情绪范围：窗口化唤醒度的 P90–P10（越窄越稳定，入睡引导偏好窄范围） */
+  moodRange: number
+  /** 起音攻击帧占比（打击感；钢琴类中等、持续垫底类极低） */
+  percussiveRatio: number
+  /** 乐器倾向启发：piano-like 钢琴类 / sustained-pad 持续垫底类 / mixed 混合 */
+  instrumentHint: 'piano-like' | 'sustained-pad' | 'mixed'
 }
 
 const SR = 22050
@@ -127,6 +133,31 @@ async function analyze(ctx: AudioContext, track: MusicTrack): Promise<TrackFeatu
   const tempoN = Math.min(1, bestBpm / 120)
   const valence = Math.round(Math.min(1, Math.max(0, 0.52 + 0.3 * modeScore + 0.18 * (tempoN - 0.5))) * 100) / 100
 
+  // 情绪范围：约 10 秒窗口的 arousal 序列，取 P90–P10（对野值稳健）
+  const framesPerWin = Math.max(1, Math.round((10 * SR) / HOP))
+  const winArousal: number[] = []
+  for (let s = 0; s + framesPerWin <= flux.length; s += framesPerWin) {
+    let fSum = 0, cSum = 0
+    for (let i = s; i < s + framesPerWin; i++) { fSum += flux[i]; cSum += centroids[i] }
+    const wOn = Math.min(1, fSum / framesPerWin / 2500)
+    const wBr = Math.min(1, cSum / framesPerWin / 2500)
+    winArousal.push(0.55 * wOn + 0.45 * wBr)
+  }
+  winArousal.sort((a, b) => a - b)
+  const p = (q: number) => winArousal[Math.min(winArousal.length - 1, Math.floor(q * winArousal.length))] ?? 0
+  const moodRange = winArousal.length
+    ? Math.round(Math.min(1, (p(0.9) - p(0.1)) * 2.5) * 100) / 100
+    : 0
+
+  // 乐器倾向：起音攻击帧占比（谱通量 > 均值 + 1.5×标准差）
+  const fluxStd = Math.sqrt(flux.reduce((a, v) => a + (v - mean) * (v - mean), 0) / flux.length)
+  const attackThresh = mean + 1.5 * fluxStd
+  const percussiveRatio = Math.round((flux.filter((v) => v > attackThresh).length / flux.length) * 100) / 100
+  const instrumentHint: TrackFeatures['instrumentHint'] =
+    percussiveRatio < 0.06 ? 'sustained-pad'
+      : percussiveRatio <= 0.35 && meanCent < 2000 ? 'piano-like'
+        : 'mixed'
+
   return {
     id: track.id,
     durationSec: Math.round(audio.duration),
@@ -136,6 +167,9 @@ async function analyze(ctx: AudioContext, track: MusicTrack): Promise<TrackFeatu
     valence,
     meanRms: Math.round(meanRms * 10000) / 10000,
     centroidHz: Math.round(meanCent),
+    moodRange,
+    percussiveRatio,
+    instrumentHint,
   }
 }
 
@@ -155,7 +189,7 @@ export default function AudioAnalyzePage() {
         try {
           const f = await analyze(ctx, t)
           out.push(f)
-          setLog((l) => [...l, `  ✓ ${f.durationSec}s BPM=${f.bpm} mode=${f.modeScore} V=${f.valence} A=${f.arousal}`])
+          setLog((l) => [...l, `  ✓ ${f.durationSec}s BPM=${f.bpm} mode=${f.modeScore} V=${f.valence} A=${f.arousal} 情绪范围=${f.moodRange} 乐器=${f.instrumentHint}(${f.percussiveRatio})`])
         } catch (e) {
           setLog((l) => [...l, `  ✗ ${t.title}: ${e}`])
         }

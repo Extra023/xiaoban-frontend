@@ -13,6 +13,9 @@
  *    （"Tune Yourself In" 跨年龄研究；Bottiroli 2014 关于 tempo/mode
  *    对老年人认知与情绪的影响）。
  * 5. 入睡引导应选慢速（BPM 低）、无歌词的纯器乐，避免突强动态。
+ * 6. 乐器与氛围：原声钢琴/弦乐等真实乐器的接受度高于合成垫底；
+ *    情绪范围（窗口化唤醒度 P90–P10，实测）越窄的曲目情绪越稳定，
+ *    更适合入睡引导；氛围标签与当晚情绪匹配（焦虑→安稳温暖等）。
  *
  * 输入信号：
  * - 今晚自报情绪（平静/有点烦/疲惫/高兴）——助眠入口手动选择（优先级最高）
@@ -65,15 +68,45 @@ const TARGET_AROUSAL_MAX = 0.25
 
 /* ---------- 权重 ---------- */
 
-const W_VALENCE = 0.25    // 效价贴合
-const W_AROUSAL = 0.35    // 唤醒度引导（助眠的核心杠杆，权重最高）
-const W_FAMILIAR = 0.25   // 熟悉度（老年群体显著偏好熟悉曲目）
-const W_DIVERSITY = 0.1   // 近端多样性
-const W_TEMPO = 0.05      // 慢速倾向
+const W_VALENCE = 0.21    // 效价贴合
+const W_AROUSAL = 0.31    // 唤醒度引导（助眠的核心杠杆，权重最高）
+const W_FAMILIAR = 0.21   // 熟悉度（老年群体显著偏好熟悉曲目）
+const W_DIVERSITY = 0.07  // 近端多样性
+const W_TEMPO = 0.04      // 慢速倾向
+const W_INSTRUMENT = 0.06 // 乐器贴合（原声钢琴/弦乐优先，合成垫底靠后）
+const W_MOODRANGE = 0.06  // 情绪范围（窄范围=情绪稳定，入睡引导偏好）
+const W_ATMOSPHERE = 0.04 // 氛围匹配（情绪 → 氛围标签）
 
 /** 熟悉度权重随自报情绪微调：焦虑时更依赖熟悉曲目获得安全感 */
 function familiarWeight(mood: EveningMood | null): number {
   return mood === 'anxious' ? W_FAMILIAR * 1.4 : W_FAMILIAR
+}
+
+/* ---------- 乐器与氛围 ---------- */
+
+/** 乐器贴合度：原声钢琴/弦乐最适合老年助眠；混合编制次之；纯合成垫底再次之 */
+function instrumentFit(track: MusicTrack): number {
+  const inst = track.instruments
+  const acoustic = inst.some((i) => i === '钢琴' || i === '弦乐' || i === '吉他')
+  const pad = inst.some((i) => i.includes('垫底') || i.includes('合成'))
+  if (acoustic && !pad) return 1
+  if (acoustic && pad) return 0.8
+  return 0.6
+}
+
+/** 情绪 → 偏好氛围标签（焦虑要安稳温暖，疲惫要静谧，高兴可略明亮） */
+const MOOD_ATMOSPHERE: Record<EveningMood, string[]> = {
+  anxious: ['安稳', '温暖', '安宁'],
+  tired: ['静谧', '安稳', '极静'],
+  happy: ['轻盈', '明亮', '清澈'],
+  calm: ['静谧', '宁静', '温柔'],
+}
+
+function atmosphereFit(track: MusicTrack, mood: EveningMood | null): number {
+  if (!mood) return 0.5 // 无情绪输入时取中立
+  const want = MOOD_ATMOSPHERE[mood]
+  const hits = track.atmosphere.filter((a) => want.includes(a)).length
+  return Math.min(1, hits / 1.5)
 }
 
 /* ---------- 评分函数 ---------- */
@@ -84,12 +117,16 @@ function scoreTrack(track: MusicTrack, targetArousal: number, state: UserAffectS
   const familiar = track.familiarity
   const diversity = state.recentTrackIds.includes(track.id) ? 0 : 1
   const tempoFit = 1 - Math.min(1, track.bpm / 200) // 越慢越贴合入睡
+  const moodRangeFit = 1 - track.moodRange // 情绪范围越窄越稳定
   return (
     W_VALENCE * valenceFit +
     W_AROUSAL * arousalFit +
     familiarWeight(state.mood) * familiar +
     W_DIVERSITY * diversity +
-    W_TEMPO * tempoFit
+    W_TEMPO * tempoFit +
+    W_INSTRUMENT * instrumentFit(track) +
+    W_MOODRANGE * moodRangeFit +
+    W_ATMOSPHERE * atmosphereFit(track, state.mood)
   )
 }
 
