@@ -11,7 +11,6 @@ const WAIT_TIMEOUT_MS = 25000
 
 let currentAudio: HTMLAudioElement | null = null
 let currentUrl: string | null = null
-let currentTurnId: string | null = null
 /** 已认领（claim）的播放条目；只有认领过才允许上报 complete，否则服务端 409 */
 let claimedTurnId: string | null = null
 let cancelled = false
@@ -28,7 +27,6 @@ function cleanup(): void {
     URL.revokeObjectURL(currentUrl)
     currentUrl = null
   }
-  currentTurnId = null
   claimedTurnId = null
 }
 
@@ -37,9 +35,8 @@ function cleanup(): void {
  * 语音未就绪期间处于 waiting；拿到音频后自动播放；
  * 播放完成上报 played。任何失败都会上报并回调 failed。
  */
-export async function playVoiceReply(turnId: string, onState: (s: VoiceReplyState) => void): Promise<void> {
+export async function playVoiceReply(_turnId: string, onState: (s: VoiceReplyState) => void): Promise<void> {
   cancelled = false
-  currentTurnId = turnId
   onState('waiting')
   const deadline = Date.now() + WAIT_TIMEOUT_MS
   try {
@@ -47,7 +44,6 @@ export async function playVoiceReply(turnId: string, onState: (s: VoiceReplyStat
       if (cancelled) return
       const next = await claimNextVoiceAudio()
       if (next) {
-        currentTurnId = next.turnId
         claimedTurnId = next.turnId
         const blob = await fetchVoiceAudio(next.turnId)
         if (cancelled) { void completeVoicePlayback(next.turnId, 'stopped'); return }
