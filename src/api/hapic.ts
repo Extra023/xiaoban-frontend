@@ -20,24 +20,33 @@ let sessionToken: string | null = null
 let onlineCache: { at: number; value: boolean } = { at: 0, value: false }
 
 async function hapicFetch<T>(path: string, init: RequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<T> {
-  const token = await ensureSession()
-  const ctrl = new AbortController()
-  const t = window.setTimeout(() => ctrl.abort(), timeoutMs)
-  try {
-    const res = await fetch(`${BASE}${path}`, {
-      ...init,
-      signal: ctrl.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-hapic-session': token,
-        ...(init.headers ?? {}),
-      },
-    })
-    if (!res.ok) throw new Error(`[hapic] ${res.status} ${path}`)
-    return (await res.json()) as T
-  } finally {
-    window.clearTimeout(t)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await ensureSession()
+    const ctrl = new AbortController()
+    const t = window.setTimeout(() => ctrl.abort(), timeoutMs)
+    try {
+      const res = await fetch(`${BASE}${path}`, {
+        ...init,
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-hapic-session': token,
+          'x-hapic-browser-client': browserClientId(),
+          ...(init.headers ?? {}),
+        },
+      })
+      // 服务重启后旧令牌失效：丢弃缓存令牌重试一次
+      if (res.status === 401 && attempt === 0) {
+        sessionToken = null
+        continue
+      }
+      if (!res.ok) throw new Error(`[hapic] ${res.status} ${path}`)
+      return (await res.json()) as T
+    } finally {
+      window.clearTimeout(t)
+    }
   }
+  throw new Error(`[hapic] session retry exhausted ${path}`)
 }
 
 /** GET /api/session 取会话令牌（HAPIC 其余端点要求 x-hapic-session 头） */
@@ -73,12 +82,86 @@ export async function isHapicOnline(): Promise<boolean> {
 export interface HapicVoiceStatus {
   ttsEnabled: boolean
   voicePreferencesAvailable: boolean
+  repeatAvailable?: boolean
   audioOutputTarget: string
 }
 
 /** GET /api/status：TTS / 语音能力状态（Qwen TTS 启用前 ttsEnabled=false） */
 export function getVoiceStatus(): Promise<HapicVoiceStatus> {
   return hapicFetch('/status')
+}
+
+/* ---------- 语音回合（转写文本进，TTS 语音出） ---------- */
+
+const CLIENT_KEY = 'hapic.browserClientId'
+
+/** 浏览器客户端标识（HAPIC 浏览器音频输出协议要求 20–64 位），本地持久化 */
+export function browserClientId(): string {
+  let id = localStorage.getItem(CLIENT_KEY)
+  if (!id || !/^[A-Za-z0-9_-]{20,64}$/.test(id)) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 32)
+    localStorage.setItem(CLIENT_KEY, id)
+  }
+  return id
+}
+
+export interface HapicVoiceTurnAck {
+  conversationId: string
+  turnId: string
+}
+
+/**
+ * POST /api/voice：语音回合。提交浏览器识别出的最终转写，
+ * Agent 生成回复并由 Qwen TTS 合成语音，进入浏览器播放队列。
+ * 返回 202 回执（含 turnId），语音经 browser-output 端点轮询获取。
+ */
+export function sendVoiceTurn(text: string): Promise<HapicVoiceTurnAck> {
+  return hapicFetch<HapicVoiceTurnAck>('/voice', {
+    method: 'POST',
+    body: JSON.stringify({ text, locale: 'zh-CN', final: true }),
+    headers: { 'x-hapic-browser-client': browserClientId() },
+  }, TURN_TIMEOUT_MS)
+}
+
+export interface HapicVoicePlaybackItem {
+  turnId: string
+  [key: string]: unknown
+}
+
+/** GET /api/voice/browser-output/next：认领下一段待播语音（无则 null） */
+export async function claimNextVoiceAudio(): Promise<HapicVoicePlaybackItem | null> {
+  const r = await hapicFetch<{ playback: HapicVoicePlaybackItem | null }>('/voice/browser-output/next', {
+    headers: { 'x-hapic-browser-client': browserClientId() },
+  })
+  return r.playback ?? null
+}
+
+/** GET /api/voice/browser-output/{turnId}/audio：取 WAV 音频字节 */
+export async function fetchVoiceAudio(turnId: string): Promise<Blob> {
+  const token = await ensureSession()
+  const res = await fetch(`${BASE}/voice/browser-output/${encodeURIComponent(turnId)}/audio`, {
+    headers: { 'x-hapic-session': token, 'x-hapic-browser-client': browserClientId() },
+  })
+  if (!res.ok) throw new Error(`[hapic] ${res.status} audio ${turnId}`)
+  return res.blob()
+}
+
+/** POST …/complete：上报播放结果（played / stopped / failed），释放队列 */
+export function completeVoicePlayback(turnId: string, state: 'played' | 'stopped' | 'failed'): Promise<unknown> {
+  return hapicFetch(`/voice/browser-output/${encodeURIComponent(turnId)}/complete`, {
+    method: 'POST',
+    body: JSON.stringify({ state }),
+    headers: { 'x-hapic-browser-client': browserClientId() },
+  })
+}
+
+/** POST /api/voice/stop：打断当前语音回复 */
+export function stopVoiceTurn(): Promise<unknown> {
+  return hapicFetch('/voice/stop', {
+    method: 'POST',
+    body: JSON.stringify({}),
+    headers: { 'x-hapic-browser-client': browserClientId() },
+  })
 }
 
 /**

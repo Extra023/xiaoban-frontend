@@ -1,7 +1,7 @@
 /* ============================================================
- * 适老助眠 · 情绪感知音乐推荐算法
+ * 音乐推荐算法
  *
- * 设计依据（文献要点）：
+ * 设计要点：
  * 1. Thayer / Russell 二维情绪模型：情绪由效价 valence（愉悦—不悦）
  *    与唤醒度 arousal（激动—平静）刻画，音乐情感推荐的主流表示。
  * 2. ISO 原则（音乐治疗，Starcke et al. 2021, PMC8656869）：
@@ -14,7 +14,7 @@
  *    对老年人认知与情绪的影响）。
  * 5. 入睡引导应选慢速（BPM 低）、无歌词的纯器乐，避免突强动态。
  *
- * 输入信号（全部本地、隐私优先，可单机演示）：
+ * 输入信号：
  * - 今晚自报情绪（平静/有点烦/疲惫/高兴）——助眠入口手动选择（优先级最高）
  * - 语音聊天内容——老人对小伴说的话做关键词情绪识别（未手动选择时使用）
  * - 晨间反馈（睡得好/一般/没睡好）——健康模块已有数据
@@ -63,7 +63,7 @@ const MOOD_VA: Record<EveningMood, { v: number; a: number; label: string }> = {
 const TARGET_VALENCE = 0.55
 const TARGET_AROUSAL_MAX = 0.25
 
-/* ---------- 权重（适老偏好标定） ---------- */
+/* ---------- 权重 ---------- */
 
 const W_VALENCE = 0.25    // 效价贴合
 const W_AROUSAL = 0.35    // 唤醒度引导（助眠的核心杠杆，权重最高）
@@ -151,7 +151,7 @@ export function recommendSleepPlaylist(state: UserAffectState, length = 4): Reco
   }))
 }
 
-/* ---------- 适老化推荐理由文案 ---------- */
+/* ---------- 推荐理由文案 ---------- */
 
 function buildReason(track: MusicTrack, index: number, state: UserAffectState): string {
   const moodLabel = state.mood ? MOOD_VA[state.mood].label : null
@@ -214,11 +214,11 @@ export function recordPlayed(trackId: string): void {
   localStorage.setItem(RECENT_KEY, JSON.stringify(list))
 }
 
-/* ---------- 语音聊天 → 情绪识别（本地关键词，不外传） ---------- */
+/* ---------- 语音聊天 → 情绪识别 ---------- */
 
 const CHAT_SIGNAL_KEY = 'sleep.chatSignals'
 
-/** 负面口语短语：先剔除再匹配，防止「睡不好」被「好」误伤 */
+/** 负面口语短语 */
 const NEG_PHRASES = ['睡不好', '没睡好', '睡不着', '不好受', '不舒服', '不好']
 
 /** 适老口语情绪词表 */

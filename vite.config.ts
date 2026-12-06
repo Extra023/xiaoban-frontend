@@ -15,6 +15,13 @@ export default defineConfig({
         headers: { Origin: 'http://127.0.0.1:4173' },
         rewrite: (p) => p.replace(/^\/hapic/, '/api'),
       },
+      // KWS 唤醒词资源（client.js / 模型 / worker）：bundle 内部使用 /api/voice/kws/* 绝对路径，
+      // 不经 /hapic 前缀，单独直通代理（本应用自身不使用 /api 前缀，无冲突）。
+      '/api/voice/kws': {
+        target: 'http://127.0.0.1:4173',
+        changeOrigin: true,
+        headers: { Origin: 'http://127.0.0.1:4173' },
+      },
     },
   },
 })
