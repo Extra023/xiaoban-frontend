@@ -68,14 +68,15 @@ const TARGET_AROUSAL_MAX = 0.25
 
 /* ---------- 权重 ---------- */
 
-const W_VALENCE = 0.21    // 效价贴合
-const W_AROUSAL = 0.31    // 唤醒度引导（助眠的核心杠杆，权重最高）
-const W_FAMILIAR = 0.21   // 熟悉度（老年群体显著偏好熟悉曲目）
-const W_DIVERSITY = 0.07  // 近端多样性
+const W_VALENCE = 0.20    // 效价贴合
+const W_AROUSAL = 0.30    // 唤醒度引导（助眠的核心杠杆，权重最高）
+const W_FAMILIAR = 0.20   // 熟悉度（老年群体显著偏好熟悉曲目）
+const W_DIVERSITY = 0.06  // 近端多样性
 const W_TEMPO = 0.04      // 慢速倾向
 const W_INSTRUMENT = 0.06 // 乐器贴合（原声钢琴/弦乐优先，合成垫底靠后）
 const W_MOODRANGE = 0.06  // 情绪范围（窄范围=情绪稳定，入睡引导偏好）
-const W_ATMOSPHERE = 0.04 // 氛围匹配（情绪 → 氛围标签）
+const W_ATMOSPHERE = 0.03 // 氛围匹配（情绪 → 氛围标签）
+const W_SLEEPFIT = 0.05   // 助眠适配度（DeepSeek 大模型对曲目性格 × 睡前场景的综合评估）
 
 /** 熟悉度权重随自报情绪微调：焦虑时更依赖熟悉曲目获得安全感 */
 function familiarWeight(mood: EveningMood | null): number {
@@ -126,7 +127,8 @@ function scoreTrack(track: MusicTrack, targetArousal: number, state: UserAffectS
     W_TEMPO * tempoFit +
     W_INSTRUMENT * instrumentFit(track) +
     W_MOODRANGE * moodRangeFit +
-    W_ATMOSPHERE * atmosphereFit(track, state.mood)
+    W_ATMOSPHERE * atmosphereFit(track, state.mood) +
+    W_SLEEPFIT * track.sleepFit
   )
 }
 
@@ -198,6 +200,7 @@ function buildReason(track: MusicTrack, index: number, state: UserAffectState): 
     if (moodLabel === '高兴') return '跟着您的好兴致，慢慢慢下来'
     return '从这首开始，慢慢放松'
   }
+  if (track.moodCharacter) return track.moodCharacter
   if (track.familiarity >= 0.6) return '您可能听过这首老曲子'
   if (track.arousal <= 0.15) return '越来越轻，准备入睡'
   return '继续往下放松'

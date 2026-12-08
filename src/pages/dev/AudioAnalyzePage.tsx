@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MUSIC_LIBRARY, type MusicTrack } from '../../audio/musicLibrary'
+import { analyzeTrackWithLLM, fuseTrackAnalysis, type FusedTrackAnalysis } from '../../audio/llmAnalysis'
 
 /* 开发工具：真实音频特征分析（一次性元数据提取）
  * 方法（与音乐情感计算文献一致的特征路线，Eerola & Vuoskoski 特征集）：
@@ -176,6 +177,9 @@ async function analyze(ctx: AudioContext, track: MusicTrack): Promise<TrackFeatu
 export default function AudioAnalyzePage() {
   const [log, setLog] = useState<string[]>([])
   const [result, setResult] = useState<TrackFeatures[] | null>(null)
+  const [llmKey, setLlmKey] = useState(() => localStorage.getItem('dev.deepseekKey') ?? '')
+  const [fused, setFused] = useState<FusedTrackAnalysis[] | null>(null)
+  const [llmRunning, setLlmRunning] = useState(false)
   const runningRef = useRef(false)
 
   useEffect(() => {
@@ -204,13 +208,66 @@ export default function AudioAnalyzePage() {
     return () => { void ctx.close() }
   }, [])
 
+  /** DSP 实测完成后，逐首调 DeepSeek 做语义分析并融合 */
+  async function runLlmFusion() {
+    if (!result || !llmKey.trim() || llmRunning) return
+    localStorage.setItem('dev.deepseekKey', llmKey.trim())
+    setLlmRunning(true)
+    setFused(null)
+    const out: FusedTrackAnalysis[] = []
+    for (const t of MUSIC_LIBRARY) {
+      const dsp = result.find((r) => r.id === t.id)
+      if (!dsp) continue
+      setLog((l) => [...l, `大模型分析：${t.title}…`])
+      try {
+        const llm = await analyzeTrackWithLLM(t, dsp, llmKey.trim())
+        const f = fuseTrackAnalysis(t, dsp, llm)
+        out.push(f)
+        setLog((l) => [...l, `  ✓ V=${f.valence} A=${f.arousal} 熟悉=${f.familiarity} 助眠=${f.sleepFit} ${f.moodCharacter}`])
+      } catch (e) {
+        setLog((l) => [...l, `  ✗ ${t.title}: ${e}`])
+      }
+    }
+    setFused(out)
+    setLlmRunning(false)
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'music-analysis-fused.json'
+    a.click()
+  }
+
   return (
     <div className="page">
       <div className="page-body scroll">
         <div className="blk-title" style={{ padding: '20px 16px 0' }}>音频特征分析（开发工具）</div>
+        <div style={{ padding: '12px 16px 0', display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input
+            className="chat-input"
+            style={{ flex: 1 }}
+            type="password"
+            placeholder="DeepSeek API Key（仅存本机 localStorage）"
+            value={llmKey}
+            onChange={(e) => setLlmKey(e.target.value)}
+          />
+          <button
+            className="btn btn-purple"
+            style={{ height: 40, padding: '0 16px' }}
+            disabled={!result || !llmKey.trim() || llmRunning}
+            onClick={() => void runLlmFusion()}
+          >
+            {llmRunning ? '分析中…' : '融合大模型分析'}
+          </button>
+        </div>
         <pre style={{ padding: 16, fontSize: 13, whiteSpace: 'pre-wrap' }}>{log.join('\n')}</pre>
         {result && (
           <pre style={{ padding: 16, fontSize: 12, whiteSpace: 'pre-wrap' }}>{JSON.stringify(result, null, 2)}</pre>
+        )}
+        {fused && (
+          <>
+            <div className="blk-title" style={{ padding: '12px 16px 0' }}>DSP + 大模型融合结果</div>
+            <pre style={{ padding: 16, fontSize: 12, whiteSpace: 'pre-wrap' }}>{JSON.stringify(fused, null, 2)}</pre>
+          </>
         )}
       </div>
     </div>
