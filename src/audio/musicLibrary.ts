@@ -32,10 +32,6 @@ export interface MusicTrack {
   atmosphere: string[]
   /** 情绪范围 0–1：窗口化唤醒度 P90–P10（实测，越窄越稳定，入睡引导偏好窄范围） */
   moodRange: number
-  /** 助眠适配度 0–1（DeepSeek 大模型综合评估：曲目性格 × 老年睡前场景） */
-  sleepFit: number
-  /** 一句话情绪性格（DeepSeek 生成，≤20 字，可用于推荐理由） */
-  moodCharacter: string
   tags: string[]
 }
 
@@ -46,9 +42,9 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     artist: 'L. v. Beethoven（Wikimedia Commons 录音）',
     src: '/audio/music/Beethoven - Moonlight Sonata.ogg',
     license: '公有领域',
-    valence: 0.52, arousal: 0.19, bpm: 50,
-    familiarity: 0.72, instrumental: true,
-    instruments: ['钢琴'], atmosphere: ['静谧', '深沉', '安稳'], moodRange: 0.05, sleepFit: 0.82, moodCharacter: '沉静内敛的夜色独白',
+    valence: 0.57, arousal: 0.2, bpm: 50,
+    familiarity: 0.8, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['静谧', '深沉'], moodRange: 0.05,
     tags: ['钢琴', '经典', '静谧'],
   },
   {
@@ -58,8 +54,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Chopin - Nocturne Op9 No2.mp3',
     license: '公有领域',
     valence: 0.66, arousal: 0.12, bpm: 64,
-    familiarity: 0.72, instrumental: true,
-    instruments: ['钢琴'], atmosphere: ['静谧', '温柔', '安稳'], moodRange: 0.23, sleepFit: 0.88, moodCharacter: '柔美静谧的夜曲，如月光般抚慰人心',
+    familiarity: 0.85, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['温柔', '怀旧'], moodRange: 0.23,
     tags: ['钢琴', '经典', '怀旧'],
   },
   {
@@ -69,8 +65,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Debussy - Clair de Lune.ogg',
     license: '公有领域',
     valence: 0.65, arousal: 0.14, bpm: 60,
-    familiarity: 0.35, instrumental: true,
-    instruments: ['钢琴'], atmosphere: ['静谧', '梦幻', '轻盈'], moodRange: 0.14, sleepFit: 0.88, moodCharacter: '朦胧月色般的温柔静谧',
+    familiarity: 0.6, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['静谧', '朦胧'], moodRange: 0.14,
     tags: ['钢琴', '印象派', '静谧'],
   },
   {
@@ -80,8 +76,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Meditation Impromptu 01.mp3',
     license: 'CC BY 4.0',
     valence: 0.7, arousal: 0.1, bpm: 61,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['合成器垫底', '钢琴'], atmosphere: ['静谧', '安稳', '轻盈'], moodRange: 0.03, sleepFit: 0.88, moodCharacter: '平稳舒缓，无情绪起伏',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['安宁', '冥想'], moodRange: 0.03,
     tags: ['冥想', '钢琴', '低唤醒'],
   },
   {
@@ -91,8 +87,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Almost in F.mp3',
     license: 'CC BY 4.0',
     valence: 0.69, arousal: 0.09, bpm: 48,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['合成器垫底', '钢琴', '弦乐'], atmosphere: ['静谧', '安稳', '轻盈'], moodRange: 0.05, sleepFit: 0.92, moodCharacter: '极简舒缓，如暮色般沉静',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴', '氛围垫底'], atmosphere: ['温暖', '漂浮'], moodRange: 0.05,
     tags: ['氛围', '柔和'],
   },
   {
@@ -102,8 +98,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/At Rest.mp3',
     license: 'CC BY 4.0',
     valence: 0.58, arousal: 0.14, bpm: 50,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['合成器垫底', '弦乐'], atmosphere: ['静谧', '安稳', '轻盈'], moodRange: 0.21, sleepFit: 0.88, moodCharacter: '平稳舒缓，无情绪起伏',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴', '氛围垫底'], atmosphere: ['安稳', '低回'], moodRange: 0.21,
     tags: ['氛围', '低能量'],
   },
   {
@@ -113,8 +109,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Calmant.mp3',
     license: 'CC BY 4.0',
     valence: 0.65, arousal: 0.08, bpm: 53,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['合成器垫底', '弦乐', '钢琴'], atmosphere: ['静谧', '安稳', '轻盈'], moodRange: 0.05, sleepFit: 0.88, moodCharacter: '极简舒缓的合成器长音，平稳无波',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['宁静', '清澈'], moodRange: 0.05,
     tags: ['钢琴', '宁静'],
   },
   {
@@ -124,8 +120,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Dreamy Flashback.mp3',
     license: 'CC BY 4.0',
     valence: 0.71, arousal: 0.09, bpm: 98,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['钢琴', '合成器垫底'], atmosphere: ['梦幻', '轻盈', '静谧'], moodRange: 0.01, sleepFit: 0.82, moodCharacter: '轻柔梦幻，平静无波',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['梦幻', '怀旧'], moodRange: 0.01,
     tags: ['怀旧', '轻缓'],
   },
   {
@@ -135,8 +131,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Frost Waltz.mp3',
     license: 'CC BY 4.0',
     valence: 0.55, arousal: 0.23, bpm: 42,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['钢琴', '合成器垫底'], atmosphere: ['静谧', '轻盈', '安稳'], moodRange: 0.24, sleepFit: 0.82, moodCharacter: '轻柔平稳的摇篮式圆舞',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['钢琴'], atmosphere: ['轻盈', '圆舞'], moodRange: 0.24,
     tags: ['圆舞曲', '曲库最高唤醒'],
   },
   {
@@ -146,8 +142,8 @@ export const MUSIC_LIBRARY: MusicTrack[] = [
     src: '/audio/music/Wisps of Whorls.mp3',
     license: 'CC BY 4.0',
     valence: 0.7, arousal: 0.03, bpm: 44,
-    familiarity: 0.05, instrumental: true,
-    instruments: ['合成器垫底', '弦乐'], atmosphere: ['静谧', '轻盈', '安稳'], moodRange: 0.02, sleepFit: 0.92, moodCharacter: '极简舒缓的漂浮感',
+    familiarity: 0.3, instrumental: true,
+    instruments: ['合成器垫底'], atmosphere: ['缥缈', '极静'], moodRange: 0.02,
     tags: ['氛围', '曲库最低唤醒'],
   },
 ]

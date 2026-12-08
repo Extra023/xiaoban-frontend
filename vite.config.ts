@@ -22,12 +22,6 @@ export default defineConfig({
         changeOrigin: true,
         headers: { Origin: 'http://127.0.0.1:4173' },
       },
-      // DeepSeek 大模型（开发工具的音乐语义分析用，避免浏览器跨域）
-      '/llm': {
-        target: 'https://api.deepseek.com',
-        changeOrigin: true,
-        rewrite: (p) => p.replace(/^\/llm/, ''),
-      },
     },
   },
 })
