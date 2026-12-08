@@ -510,29 +510,29 @@ input { font-family: inherit; border: none; outline: none; background: none; col
 .blk-btn-row { padding: 8px 4px 2px; }
 
 
-/* ================= 页面转场（对齐 Figma 原型 Smart animate · ease-out 300ms） ================= */
-/* Figma 原型交互：主页→聊天记录 / 主页→助眠 / 主页→健康 / 助眠流程，均为 Smart animate · Ease out · 300ms。
-   程序侧用「整页淡入 + 内容块轻微上浮」等价呈现；系统开启减弱动态效果时自动关闭。 */
+/* ================= 页面转场（适老柔和版 · 按导航方向与页面排版区分） ================= */
+/* 设计原则：起始不透明度抬高（不从 0 开始）、无内容级联，杜绝空屏闪烁；
+   位移小、时长短，老人看着不晕。系统开启「减弱动态效果」时全部关闭。
+   - anim-push：前进深入新页（从右轻推入）
+   - anim-pop ：返回上级（从左轻推入）
+   - anim-fade：沉浸/收束页与平级替换（柔和淡入） */
 .page-transition { position: absolute; inset: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page-transition .page { animation: page-fade 280ms cubic-bezier(0, 0, 0.58, 1) both; }
-  .page-transition .page-body > *:not(.overlay):not(.sheet) {
-    animation: rise-in 300ms cubic-bezier(0, 0, 0.58, 1) both;
-  }
-  .page-transition .page-body > *:nth-child(1) { animation-delay: 30ms; }
-  .page-transition .page-body > *:nth-child(2) { animation-delay: 60ms; }
-  .page-transition .page-body > *:nth-child(3) { animation-delay: 90ms; }
-  .page-transition .page-body > *:nth-child(4) { animation-delay: 120ms; }
-  .page-transition .page-body > *:nth-child(5) { animation-delay: 150ms; }
-  .page-transition .page-body > *:nth-child(n+6) { animation-delay: 180ms; }
+  .page-transition.anim-push .page { animation: page-in-right 260ms cubic-bezier(0, 0, 0.58, 1) both; }
+  .page-transition.anim-pop .page { animation: page-in-left 260ms cubic-bezier(0, 0, 0.58, 1) both; }
+  .page-transition.anim-fade .page { animation: page-in-fade 240ms cubic-bezier(0, 0, 0.58, 1) both; }
 }
 
-@keyframes page-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes page-in-right {
+  from { opacity: 0.55; transform: translateX(26px); }
+  to { opacity: 1; transform: translateX(0); }
 }
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes page-in-left {
+  from { opacity: 0.55; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes page-in-fade {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
 }

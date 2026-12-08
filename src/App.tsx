@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Stage } from './components/Stage'
 import { track } from './lib/navStack'
@@ -92,13 +92,32 @@ function NavTracker() {
 }
 
 /**
- * 路由转场容器：以 pathname 为 key，每次切换重挂载并 replay 入场动画，
- * 对齐 Figma 原型 Smart animate（ease-out · 300ms）的页面交互动效。
+ * 路由转场容器：以 pathname 为 key，每次切换重挂载并 replay 入场动画。
+ * 动画类型按「导航方向 + 页面排版」区分（适老柔和版，详见 index.css）：
+ * - 前进深入：从右轻推入（push）
+ * - 返回上级：从左轻推入（pop）
+ * - 沉浸/收束页与平级替换：柔和淡入（fade）
  */
+const CALM_PATHS = new Set(['/sleep/playing', '/sleep/end'])
+
 function AnimatedRoutes() {
   const location = useLocation()
+  const prevIdxRef = useRef<number>(
+    (window.history.state as { idx?: number } | null)?.idx ?? 0,
+  )
+  const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
+  useEffect(() => {
+    prevIdxRef.current = idx
+  }, [idx])
+
+  let anim: 'push' | 'pop' | 'fade'
+  if (CALM_PATHS.has(location.pathname)) anim = 'fade'
+  else if (idx > prevIdxRef.current) anim = 'push'
+  else if (idx < prevIdxRef.current) anim = 'pop'
+  else anim = 'fade'
+
   return (
-    <div className="page-transition" key={location.pathname}>
+    <div className={`page-transition anim-${anim}`} key={location.pathname}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/chat" element={<ChatPage />} />
