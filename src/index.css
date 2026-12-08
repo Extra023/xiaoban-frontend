@@ -508,3 +508,31 @@ input { font-family: inherit; border: none; outline: none; background: none; col
 .blk-row-action.teal { color: var(--teal-d); }
 .blk-row-action.purple { color: var(--purple-d); }
 .blk-btn-row { padding: 8px 4px 2px; }
+
+
+/* ================= 页面转场（对齐 Figma 原型 Smart animate · ease-out 300ms） ================= */
+/* Figma 原型交互：主页→聊天记录 / 主页→助眠 / 主页→健康 / 助眠流程，均为 Smart animate · Ease out · 300ms。
+   程序侧用「整页淡入 + 内容块轻微上浮」等价呈现；系统开启减弱动态效果时自动关闭。 */
+.page-transition { position: absolute; inset: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-transition .page { animation: page-fade 280ms cubic-bezier(0, 0, 0.58, 1) both; }
+  .page-transition .page-body > *:not(.overlay):not(.sheet) {
+    animation: rise-in 300ms cubic-bezier(0, 0, 0.58, 1) both;
+  }
+  .page-transition .page-body > *:nth-child(1) { animation-delay: 30ms; }
+  .page-transition .page-body > *:nth-child(2) { animation-delay: 60ms; }
+  .page-transition .page-body > *:nth-child(3) { animation-delay: 90ms; }
+  .page-transition .page-body > *:nth-child(4) { animation-delay: 120ms; }
+  .page-transition .page-body > *:nth-child(5) { animation-delay: 150ms; }
+  .page-transition .page-body > *:nth-child(n+6) { animation-delay: 180ms; }
+}
+
+@keyframes page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

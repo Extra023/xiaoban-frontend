@@ -91,6 +91,46 @@ function NavTracker() {
   return null
 }
 
+/**
+ * 路由转场容器：以 pathname 为 key，每次切换重挂载并 replay 入场动画，
+ * 对齐 Figma 原型 Smart animate（ease-out · 300ms）的页面交互动效。
+ */
+function AnimatedRoutes() {
+  const location = useLocation()
+  return (
+    <div className="page-transition" key={location.pathname}>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/companion" element={<CompanionPage />} />
+        <Route path="/memory" element={<MemoryListPage />} />
+        <Route path="/memory/:id" element={<MemoryDetailPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/sleep/monitor" element={<SleepMonitorPage />} />
+        <Route path="/sleep/pick" element={<SleepPickPage />} />
+        <Route path="/sleep/playing" element={<SleepPlayingPage />} />
+        <Route path="/sleep/swap" element={<SleepSwapPage />} />
+        <Route path="/sleep/sound" element={<SleepSoundPage />} />
+        <Route path="/sleep/playback" element={<PlaybackStatusPage />} />
+        <Route path="/sleep/end" element={<SleepEndPage />} />
+        <Route path="/dev/audio-analyze" element={<AudioAnalyzePage />} />
+        <Route path="/health" element={<HealthHomePage />} />
+        <Route path="/settings/voice" element={<VoiceSettingsPage />} />
+        <Route path="/prefs/life" element={<LifeInterestsPage />} />
+        <Route path="/prefs/chat" element={<ChatStylePage />} />
+        <Route path="/settings/privacy" element={<PrivacyPage />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/health/feedback" element={<MorningFeedbackPage />} />
+        <Route path="/health/device" element={<ConnectDevicePage />} />
+        <Route path="/health/data" element={<SleepDataPage />} />
+        <Route path="/health/medical" element={<MedicalPage />} />
+        <Route path="/health/me" element={<MyInfoPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  )
+}
+
 function DevNav() {
   const [open, setOpen] = useState(false)
   return (
@@ -117,34 +157,7 @@ export default function App() {
     <BrowserRouter>
       <NavTracker />
       <Stage>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/chat" element={<ChatPage />} />
-          <Route path="/companion" element={<CompanionPage />} />
-          <Route path="/memory" element={<MemoryListPage />} />
-          <Route path="/memory/:id" element={<MemoryDetailPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/sleep/monitor" element={<SleepMonitorPage />} />
-          <Route path="/sleep/pick" element={<SleepPickPage />} />
-          <Route path="/sleep/playing" element={<SleepPlayingPage />} />
-          <Route path="/sleep/swap" element={<SleepSwapPage />} />
-          <Route path="/sleep/sound" element={<SleepSoundPage />} />
-          <Route path="/sleep/playback" element={<PlaybackStatusPage />} />
-          <Route path="/sleep/end" element={<SleepEndPage />} />
-          <Route path="/dev/audio-analyze" element={<AudioAnalyzePage />} />
-          <Route path="/health" element={<HealthHomePage />} />
-          <Route path="/settings/voice" element={<VoiceSettingsPage />} />
-          <Route path="/prefs/life" element={<LifeInterestsPage />} />
-          <Route path="/prefs/chat" element={<ChatStylePage />} />
-          <Route path="/settings/privacy" element={<PrivacyPage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/health/feedback" element={<MorningFeedbackPage />} />
-          <Route path="/health/device" element={<ConnectDevicePage />} />
-          <Route path="/health/data" element={<SleepDataPage />} />
-          <Route path="/health/medical" element={<MedicalPage />} />
-          <Route path="/health/me" element={<MyInfoPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AnimatedRoutes />
       </Stage>
       <DevNav />
     </BrowserRouter>
