@@ -1,10 +1,18 @@
 import { useNavigate } from 'react-router-dom'
 import { TopBar } from '../components/ui'
 import { Head, Block, Row, BlockBtn } from '../components/blocks'
+import { useTheme, type ThemeMode } from '../lib/theme'
+
+const THEME_OPTIONS: Array<[ThemeMode, string]> = [
+  ['auto', '跟随时间'],
+  ['day', '白天'],
+  ['night', '夜间'],
+]
 
 /** 05 设置（v4 长滚动：概览行 + 字和声音 + 睡前设置 + 隐私与提醒 + 更多功能 + 重置） */
 export default function SettingsPage() {
   const navigate = useNavigate()
+  const { mode, theme, setMode } = useTheme()
   return (
     <div className="page">
       <TopBar title="设置" backTo="/" />
@@ -14,6 +22,20 @@ export default function SettingsPage() {
         <Row title="隐私与提醒" action="查看" onClick={() => navigate('/settings/privacy')} />
 
         <div style={{ height: 10 }} />
+        <Head>显示主题</Head>
+        <Block>
+          <div className="blk-note">
+            跟随时间：晚 8 点自动切换夜间，早 6 点恢复白天。当前：{theme === 'night' ? '夜间' : '白天'}
+          </div>
+          <div className="chips">
+            {THEME_OPTIONS.map(([v, label]) => (
+              <button key={v} className={`chip ${mode === v ? 'on' : ''}`} onClick={() => setMode(v)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </Block>
+
         <Head>字和声音</Head>
         <Block>
           <Row title="字体大小" sub="默认：大号" action="调整" />

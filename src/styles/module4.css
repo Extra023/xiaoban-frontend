@@ -14,10 +14,10 @@
 .dev-state { font-size: 16px; font-weight: 700; color: var(--teal-d); }
 .dev-title { font-size: var(--fs-section); font-weight: 700; margin-bottom: 4px; }
 .dev-desc { font-size: 16px; color: var(--ink-2); line-height: 1.7; margin-bottom: 14px; }
-.dev-rows { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; margin-top: 12px; }
+.dev-rows { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; margin-top: 12px; }
 
 /* ---------- 21 睡眠与健康数据 ---------- */
-.hd-block { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; }
+.hd-block { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; }
 .hd-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .hd-title { font-size: 18px; font-weight: 700; flex: 1; }
 .hd-line { font-size: 17px; line-height: 1.7; }
@@ -36,7 +36,7 @@
 /* 23 播放情况 */
 .pb-seg { display: flex; gap: 10px; margin-top: 14px; }
 .pb-block {
-  background: #fff; border-radius: var(--r-md); box-shadow: var(--shadow);
+  background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow);
   padding: 14px 16px; margin-top: 12px;
 }
 .pb-block-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }

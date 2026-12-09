@@ -10,7 +10,7 @@
 /* ---------- 14 生活与兴趣 ---------- */
 .life-caption { font-size: var(--fs-section); font-weight: 700; }
 .life-note { font-size: 16px; color: var(--ink-2); margin: 4px 0 14px; }
-.life-block { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 6px 16px 14px; margin-bottom: 12px; }
+.life-block { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 6px 16px 14px; margin-bottom: 12px; }
 .life-block-head { display: flex; align-items: center; padding: 10px 0 4px; }
 .life-block-title { font-size: 17px; font-weight: 700; flex: 1; }
 .life-add-btn { display: flex; align-items: center; gap: 2px; color: var(--orange-d); font-size: 16px; font-weight: 600; }
@@ -30,13 +30,13 @@
 /* ---------- 16 提醒和隐私 ---------- */
 .grant-head { font-size: var(--fs-section); font-weight: 700; margin-bottom: 4px; }
 .grant-sub { font-size: 16px; color: var(--ink-2); margin-bottom: 12px; }
-.grant-rows { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
+.grant-rows { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
 .grant-row { display: flex; align-items: center; gap: 12px; padding: 15px 16px; }
 .grant-name { font-size: 17px; font-weight: 600; }
 .grant-desc { font-size: 15px; color: var(--ink-3); margin-top: 2px; }
 
 /* ---------- 17 单项授权确认 ---------- */
-.auth-card { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px; }
+.auth-card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px; }
 .auth-q { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 10px; }
 .auth-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--orange-l); color: var(--orange-d); display: flex; align-items: center; justify-content: center; flex: none; }
 .auth-line { font-size: 16px; color: var(--ink-2); line-height: 1.8; }
@@ -44,7 +44,7 @@
 .auth-actions { display: flex; gap: 12px; margin-top: 16px; }
 
 /* ---------- 18 记忆详情 ---------- */
-.memd-card { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px; }
+.memd-card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px; }
 .memd-content { font-size: 21px; font-weight: 800; margin: 10px 0 6px; }
 .memd-source { font-size: 16px; color: var(--ink-2); }
 .memd-note { font-size: 15px; color: var(--ink-3); margin-top: 12px; }

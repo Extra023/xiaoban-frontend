@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Stage } from './components/Stage'
 import { track } from './lib/navStack'
+import { useTheme } from './lib/theme'
 
 import HomePage from './pages/HomePage'
 import ChatPage from './pages/ChatPage'
@@ -172,6 +173,7 @@ function DevNav() {
 }
 
 export default function App() {
+  useTheme() // 保持 auto 模式下到点自动切换日/夜主题
   return (
     <BrowserRouter>
       <NavTracker />

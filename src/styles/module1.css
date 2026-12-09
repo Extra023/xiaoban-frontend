@@ -24,7 +24,7 @@
 .home-actions { display: flex; justify-content: space-evenly; align-items: flex-end; }
 .home-action { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 92px; }
 .home-action-icon {
-  width: 58px; height: 58px; border-radius: 18px; background: #fff;
+  width: 58px; height: 58px; border-radius: 18px; background: var(--card);
   box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center;
   color: var(--orange-d);
 }
@@ -44,7 +44,7 @@
   display: flex; align-items: center; justify-content: center;
 }
 .chat-ai-bubble {
-  background: #fff; border-radius: 4px 14px 14px 14px; box-shadow: var(--shadow);
+  background: var(--card); border-radius: 4px 14px 14px 14px; box-shadow: var(--shadow);
   padding: 10px 13px; font-size: 16px; line-height: 1.6; border-left: 3px solid var(--orange);
 }
 .chat-ai-bubble .wave { margin-top: 6px; }
@@ -52,7 +52,7 @@
 .chat-bottom { display: flex; align-items: center; gap: 14px; padding-top: 10px; }
 .chat-suggs { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; }
 .chat-sugg {
-  height: 40px; padding: 0 18px; border-radius: 999px; background: #fff;
+  height: 40px; padding: 0 18px; border-radius: 999px; background: var(--card);
   border: 1px solid var(--line); font-size: 15px; color: var(--ink);
   display: inline-flex; align-items: center; box-shadow: var(--shadow);
 }
@@ -62,7 +62,7 @@
 .chat-mic-caption { font-size: 15px; color: var(--ink-3); }
 
 /* ---------- 04 陪伴档案 ---------- */
-.profile-card { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 16px 18px; }
+.profile-card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 16px 18px; }
 .profile-head { display: flex; align-items: center; gap: 14px; }
 .profile-avatar { position: relative; flex: none; }
 .profile-avatar .home-avatar { width: 68px; height: 68px; border-width: 2px; }
@@ -101,7 +101,7 @@
 .mem-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 .mem-list { display: flex; flex-direction: column; gap: 10px; }
 .mem-item {
-  background: #fff; border-radius: var(--r-md); box-shadow: var(--shadow);
+  background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow);
   padding: 13px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer;
 }
 .mem-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex: none; }
@@ -123,7 +123,7 @@
 /* ---------- 06 设置 ---------- */
 .settings-group { margin-top: 6px; }
 .settings-group-title { font-size: 17px; font-weight: 700; margin: 12px 4px 8px; }
-.settings-rows { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
+.settings-rows { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
 .toast {
   position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
   background: rgba(41, 35, 26, 0.9); color: #fff; font-size: 15px;
@@ -156,14 +156,14 @@
 .chat-link { text-align: center; font-size: 14px; color: var(--ink-3); padding: 6px 0 8px; }
 .chat-link.on { color: var(--teal, #0f766e); font-weight: 600; }
 .chat-inputbar { display: flex; gap: 10px; padding: 0 2px 2px; }
-.chat-input { flex: 1; min-width: 0; height: 52px; border-radius: 14px; border: 2px solid var(--orange-l2); background: #fff; padding: 0 16px; font-size: 18px; color: var(--ink, #29231a); outline: none; }
+.chat-input { flex: 1; min-width: 0; height: 52px; border-radius: 14px; border: 2px solid var(--orange-l2); background: var(--card); padding: 0 16px; font-size: 18px; color: var(--ink, #29231a); outline: none; }
 .chat-input:focus { border-color: var(--orange); }
 .chat-input::placeholder { color: var(--ink-3); }
 .chat-send { flex: none; width: 96px; height: 52px; font-size: 18px; border-radius: 14px; }
 .chat-send:disabled { opacity: 0.5; }
 
 /* 语音输入按钮（麦克风） */
-.chat-mic { flex: none; width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--orange-l2); background: #fff; color: var(--orange-d); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+.chat-mic { flex: none; width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--orange-l2); background: var(--card); color: var(--orange-d); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
 .chat-mic:active { transform: scale(0.94); }
 .chat-mic.listening { background: var(--orange); color: #fff; border-color: var(--orange); animation: micPulse 1.4s ease-in-out infinite; }
 .chat-link.hint { color: var(--orange-d); font-weight: 600; }
